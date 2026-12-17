@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "title": "Hamzi Haidar · Frontend Developer",
+    "description": "Frontend developer and former React instructor building fast, animated, accessible interfaces with React, Next.js, TypeScript and AI."
+  },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "language": {
+    "switchTo": "العربية",
+    "label": "Change language"
+  },
+  "skipToContent": "Skip to content"
+}
