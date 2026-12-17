@@ -1,1 +1,21 @@
-{}
+{
+  "eyebrow": "الخبرة",
+  "title": "الخبرة",
+  "jobs": {
+    "objectia": {
+      "company": "Objectia Academy",
+      "role": "مطوّر واجهات أمامية ومدرّب React",
+      "description": "درّستُ React مع التركيز على المهارات العملية وأفضل الممارسات والتحسين. بنيتُ المشاريع وصحّحتُ أخطاءها مع الطلاب ليتمكنوا من إطلاق تطبيقات جاهزة للإنتاج بثقة."
+    },
+    "brainkets": {
+      "company": "Brainkets",
+      "role": "متدرّب تطوير ويب",
+      "description": "[TO FILL: what you built at Brainkets]"
+    },
+    "violet": {
+      "company": "Violet programming",
+      "role": "مدرّب تطوير ويب",
+      "description": "[TO FILL: what you taught at Violet programming]"
+    }
+  }
+}
