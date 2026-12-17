@@ -1,14 +1,18 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
-const list = { hidden: {}, shown: { transition: { staggerChildren: 0.06 } } };
-const chip = {
-  hidden: { opacity: 0, scale: 0.6, y: 12 },
-  shown: { opacity: 1, scale: 1, y: 0, transition: { type: "spring" as const, stiffness: 320, damping: 16 } },
+const list = { hidden: {}, shown: { transition: { staggerChildren: 0.07 } } };
+const item = {
+  hidden: { y: "110%" },
+  shown: { y: "0%", transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
-/** Technology chips that pop in one after another and wobble on hover. */
+/**
+ * The technologies behind a project as a line of type, like the tags on the journey cards:
+ * each name rises out of a mask in turn, separated by small stars, and brightens on hover.
+ */
 export default function StackChips({ items }: { items: string[] }) {
   const reduce = useReducedMotion();
 
@@ -18,17 +22,24 @@ export default function StackChips({ items }: { items: string[] }) {
       whileInView="shown"
       viewport={{ once: true, amount: 0.6 }}
       variants={list}
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2"
     >
-      {items.map((name) => (
-        <motion.li
-          key={name}
-          variants={chip}
-          whileHover={reduce ? undefined : { rotate: [0, -6, 6, -3, 0], transition: { duration: 0.5 } }}
-          className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-muted"
-        >
-          {name}
-        </motion.li>
+      {items.map((name, i) => (
+        <li key={name} className="flex items-center gap-3">
+          <span className="overflow-hidden">
+            <motion.span
+              variants={item}
+              className="block text-sm font-semibold uppercase tracking-wider text-coral transition-colors duration-300 hover:text-fg"
+            >
+              {name}
+            </motion.span>
+          </span>
+          {i < items.length - 1 && (
+            <span aria-hidden="true" className="text-[10px] text-accent/60">
+              ✦
+            </span>
+          )}
+        </li>
       ))}
     </motion.ul>
   );
