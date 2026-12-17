@@ -1,4 +1,17 @@
-// Placeholder: built on branch feature/hero.
+import HeroIntro from "./HeroIntro";
+import Preloader from "./Preloader";
+import SkillsBand from "./SkillsBand";
+import Statement from "./Statement";
+import Stats from "./Stats";
+
 export default function Hero() {
-  return <section id="hero" aria-label="Hero" className="min-h-[50vh] border-t border-line" />;
+  return (
+    <>
+      <Preloader />
+      <HeroIntro />
+      <SkillsBand />
+      <Stats />
+      <Statement />
+    </>
+  );
 }
