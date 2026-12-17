@@ -1,1 +1,12 @@
-{}
+{
+  "label": "Footer",
+  "backToTop": "Back to top",
+  "credit": "Designed & built by Hamzi Haidar · 2026",
+  "stack": "Next.js · TypeScript · Motion",
+  "localTime": "Beirut, Lebanon · {time}",
+  "notFound": {
+    "title": "Page not found",
+    "message": "This page wandered off. Drag the numbers around while you decide where to go next.",
+    "home": "Take me home"
+  }
+}
