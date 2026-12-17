@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useSyncExternalStore } from "react";
 
 const SEEN_KEY = "hero:preloader-seen";

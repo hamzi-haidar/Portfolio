@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LanguageSwitch from "./LanguageSwitch";
 import Logo from "./Logo";
@@ -70,7 +71,7 @@ export default function Navbar() {
               : "border-transparent bg-bg/70 backdrop-blur-xl"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-6 sm:px-10">
           <Logo />
           <NavLinks />
           <div className="flex items-center gap-2">
