@@ -1,1 +1,10 @@
-{}
+{
+  "eyebrow": "Skills",
+  "title": "What I work with",
+  "switchLabel": "Choose a period",
+  "then": "Then",
+  "now": "Now",
+  "thenYear": "2023",
+  "nowYear": "2026",
+  "caption": "Drag them around."
+}
