@@ -1,1 +1,50 @@
-{}
+{
+  "label": "الرحلة",
+  "then": "ثم",
+  "now": "الآن",
+  "arrow": "←",
+  "text": "كل مشروع هنا موجود على حسابي في GitHub. تابع التمرير وشاهد الكود وهو يكبر.",
+  "hint": "مرّر ↓ لتتحرّك ←",
+  "code": "الكود ↗",
+  "codeLabel": "الكود المصدري لمشروع {title} على GitHub",
+  "imageAlt": "لقطة شاشة من {title}",
+  "timelineLabel": "تقدّم الرحلة",
+  "items": {
+    "omnifood": {
+      "title": "Omnifood و Bankist",
+      "description": "أول صفحة هبوط لي وواجهة لتطبيق بنكي. تعلّمت التخطيط والـ DOM وكيف يعمل الويب فعلاً."
+    },
+    "mapty": {
+      "title": "Pig Game و Mapty",
+      "description": "منطق الألعاب والكلاسات وخريطة للتمارين الرياضية. تحويل الأفكار إلى أشياء يستطيع الناس الضغط عليها."
+    },
+    "usepopcorn": {
+      "title": "usePopcorn",
+      "description": "ابحث عن الأفلام وقيّمها وتتبّع وقت المشاهدة. أول حالة (state) حقيقية لي في React."
+    },
+    "worldwise": {
+      "title": "WorldWise",
+      "description": "تطبيق لتتبّع السفر يثبّت كل مدينة تزورها على خريطة حيّة."
+    },
+    "fastReactPizza": {
+      "title": "Fast React Pizza",
+      "description": "مسار الطلب والسلة والحالة العامة، مع تنسيق بـ Tailwind لأول مرة."
+    },
+    "fireboy": {
+      "title": "Fireboy و Watergirl",
+      "description": "لعبة متصفح للاعبَين، بنيتها مع فريق في SE Factory."
+    },
+    "wildOasis": {
+      "title": "The Wild Oasis",
+      "description": "لوحة تحكّم لموظفي فندق وموقع للزبائن يتشاركان خلفية Supabase واحدة."
+    },
+    "recipeApp": {
+      "title": "Recipe App",
+      "description": "صمّمته في Figma وبنيته من البداية إلى النهاية: تسجيل وإنشاء حساب، ومشاركة الوصفات والتعليق عليها وتقييمها بالنجوم."
+    },
+    "portfolio": {
+      "title": "هذا الموقع",
+      "description": "بنيته مع Claude Code كشريك برمجة. أنت تتصفّحه الآن."
+    }
+  }
+}
