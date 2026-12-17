@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/*
+  Colour system: cool ink base + periwinkle accent (60-30-10: ground / surfaces / accent).
+  Coral is the warm complementary note, for tiny details only.
+  Dark is the default; next-themes sets data-theme="light" for the light version.
+*/
+:root {
+  --bg: #0d0e13;
+  --surface: #15171e;
+  --surface-2: #1c1f28;
+  --line: #262a35;
+  --fg: #ecedf2;
+  --muted: #9a9dab;
+  --accent: #8c9bff;
+  --accent-fg: #0d0e13;
+  --coral: #ff8a7a;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eceef5;
+  --line: #dcdfe8;
+  --fg: #12131a;
+  --muted: #555a6b;
+  --accent: #4a57d6;
+  --accent-fg: #ffffff;
+  --coral: #c2412f;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-coral: var(--coral);
+
+  --font-display: var(--font-syne), var(--font-arabic), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Arabic uses its own typeface for both body and display text. */
+  html[lang="ar"] {
+    --font-display: var(--font-plex-arabic), system-ui, sans-serif;
+    --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    transition: background-color 0.4s, color 0.4s;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
