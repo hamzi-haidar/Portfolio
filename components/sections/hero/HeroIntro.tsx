@@ -1,0 +1,81 @@
+"use client";
+
+import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useTranslations } from "next-intl";
+import { useRef } from "react";
+import Magnetic from "@/components/ui/Magnetic";
+import Decor from "./Decor";
+import IntroItem from "./IntroItem";
+import NameButton from "./NameButton";
+import { useIntroReady } from "./intro";
+
+/** The opening screen: kicker, name, subline, calls to action and decorative parallax. */
+export default function HeroIntro() {
+  const t = useTranslations("hero");
+  const reduce = useReducedMotion();
+  const ready = useIntroReady();
+  const ref = useRef<HTMLElement>(null);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
+  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const lift = useTransform(scrollYProgress, [0, 1], [0, -90]);
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    mouseX.set((e.clientX / window.innerWidth) * 2 - 1);
+    mouseY.set((e.clientY / window.innerHeight) * 2 - 1);
+  };
+
+  return (
+    <section
+      id="hero"
+      ref={ref}
+      onPointerMove={onPointerMove}
+      className="relative flex min-h-dvh items-center overflow-hidden px-6 pb-16 pt-28 sm:px-10"
+    >
+      {!reduce && <Decor mouseX={mouseX} mouseY={mouseY} scrollProgress={scrollYProgress} />}
+
+      <motion.div
+        style={reduce ? undefined : { scale, opacity, y: lift }}
+        className="relative mx-auto w-full max-w-[1400px]"
+      >
+        <IntroItem ready={ready} reduceMotion={reduce} className="mb-6">
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t("kicker")}</p>
+        </IntroItem>
+
+        <NameButton ariaLabel={t("nameAria")} ready={ready} reduceMotion={reduce} />
+
+        <IntroItem ready={ready} reduceMotion={reduce} delay={0.7} className="mt-8 max-w-xl">
+          <p className="text-lg leading-relaxed text-muted sm:text-xl">{t("subline")}</p>
+        </IntroItem>
+
+        <IntroItem ready={ready} reduceMotion={reduce} delay={0.85} className="mt-10 flex flex-wrap items-center gap-4">
+          <Magnetic>
+            <a
+              href="#journey"
+              className="inline-block rounded-full bg-accent px-8 py-4 font-medium text-accent-fg transition-transform hover:scale-105"
+            >
+              {t("ctaJourney")}
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a
+              href="#contact"
+              className="inline-block rounded-full border border-fg/30 px-8 py-4 font-medium transition-colors hover:border-accent hover:text-accent"
+            >
+              {t("ctaContact")}
+            </a>
+          </Magnetic>
+        </IntroItem>
+
+        <IntroItem ready={ready} reduceMotion={reduce} delay={1} className="mt-8">
+          <p className="text-sm text-muted">{t("hint")}</p>
+        </IntroItem>
+      </motion.div>
+    </section>
+  );
+}
