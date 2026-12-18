@@ -8,6 +8,7 @@ import ThemeProvider from "@/components/providers/ThemeProvider";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Cursor from "@/components/providers/Cursor";
 import ScrollProgress from "@/components/providers/ScrollProgress";
+import LocaleSwitchRestore from "@/components/providers/LocaleSwitchRestore";
 import "../globals.css";
 
 const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-syne", display: "swap" });
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <SmoothScroll />
             <Cursor />
             {children}
+            <LocaleSwitchRestore />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

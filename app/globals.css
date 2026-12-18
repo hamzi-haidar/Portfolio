@@ -79,6 +79,16 @@
   }
 }
 
+/*
+  Language switch (lib/localeSwitch.ts): the new language is revealed by a growing circle, animated from JS,
+  over a still image of the old one. The default cross-fade is turned off so the two never blend.
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Lenis smooth scroll */
 html.lenis,
 html.lenis body {
