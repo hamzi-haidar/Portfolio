@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import Reveal from "@/components/ui/Reveal";
 import { stats } from "@/lib/content";
@@ -35,9 +36,10 @@ function StatCard({ stat, label }: { stat: Stat; label: string }) {
     <div className="[perspective:900px]" onPointerMove={onMove} onPointerLeave={onLeave}>
       <motion.div
         style={{ rotateX, rotateY }}
-        className="rounded-3xl border border-line bg-surface p-8 sm:p-10"
+        // Transparent outline: keeps the tilted layer's unsmoothed edge off the visible border.
+        className="rounded-3xl border border-line bg-surface p-8 outline outline-transparent sm:p-10"
       >
-        <p className="font-display text-7xl font-bold leading-none text-accent sm:text-8xl" dir="ltr">
+        <p className="font-display text-7xl font-bold leading-none text-accent sm:text-8xl rtl:text-right" dir="ltr">
           <CountUp value={stat.value} />
         </p>
         <p className="mt-4 text-lg text-muted">{label}</p>
