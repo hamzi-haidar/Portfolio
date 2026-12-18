@@ -52,7 +52,8 @@ export default function ThemeToggle() {
       <button
         type="button"
         onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label={isDark ? t("toLight") : t("toDark")}
+        // The theme is unknown on the server, so use a neutral label until mounted.
+        aria-label={!mounted ? t("toggle") : isDark ? t("toLight") : t("toDark")}
         className="grid size-11 place-items-center rounded-full border border-line text-fg transition-colors hover:bg-surface-2"
       >
         {mounted && (
