@@ -129,27 +129,67 @@ export const jobs: Job[] = [
   { id: "violet", start: "2024-08", end: "2025-02" },
 ];
 
-export const skills = {
-  then: ["HTML", "CSS", "JavaScript", "Bootstrap", "Git", "Figma"],
-  now: [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Tailwind CSS",
-    "Motion",
-    "TanStack Query",
-    "Redux",
-    "Supabase",
-    "Laravel",
-    "PHP",
-    "Python",
-    "Figma",
-    "Claude & AI",
-  ],
-} as const;
+/** The year I wrote my first line of code. */
+export const codingSince = 2023;
+
+// Grouped skills; group titles are translated in messages/<locale>/skills.json under `groups`.
+export const skillGroups = [
+  {
+    id: "frontend",
+    items: [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Redux",
+      "TanStack Query",
+      "React Router",
+      "React Hook Form",
+      "HTML",
+      "CSS",
+    ],
+  },
+  {
+    id: "ui",
+    items: [
+      "Tailwind CSS",
+      "Sass",
+      "Motion",
+      "Bootstrap",
+      "styled-components",
+      "Ant Design",
+      "PrimeReact",
+      "Headless UI",
+      "Recharts",
+      "Leaflet",
+      "dnd kit",
+    ],
+  },
+  {
+    id: "backend",
+    items: ["Node.js", "Express", "PHP", "Laravel", "MySQL", "MongoDB", "Supabase", "REST APIs", "Python"],
+  },
+  {
+    id: "tools",
+    items: [
+      "Git & GitHub",
+      "VS Code",
+      "Chrome DevTools",
+      "npm",
+      "Vite",
+      "Docker",
+      "Vercel",
+      "Postman",
+      "Figma",
+      "Claude Code",
+      "AI agents & MCP",
+    ],
+  },
+] as const;
 
 export const stats = [
   { id: "repos", value: 26 },
   { id: "monthsTeaching", value: 18 },
-  { id: "projects", value: journey.length },
+  // Counted from the skills list, so it stays true as skills are added.
+  { id: "technologies", value: skillGroups.reduce((sum, group) => sum + group.items.length, 0) },
 ] as const;
