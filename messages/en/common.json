@@ -19,5 +19,9 @@
     "zoom": "Open screen {n} full size",
     "close": "Close",
     "pan": "Swipe to look around"
+  },
+  "blueprint": {
+    "on": "Blueprint mode: this is how the site is built. Type hamzi again to leave.",
+    "off": "Back to the finished site."
   }
 }
