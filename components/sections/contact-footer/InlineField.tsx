@@ -28,7 +28,8 @@ export default function InlineField({ id, label, placeholder, value, onChange, t
         autoComplete={type === "email" ? "email" : id === "name" ? "name" : id === "company" ? "organization" : "off"}
         style={{ minWidth: `${placeholder.length + 1}ch` }}
         className={`field-sizing-content max-w-full border-b-2 bg-transparent px-1 text-center outline-none transition-colors placeholder:text-accent-fg/45 focus:border-accent-fg focus-visible:outline-none ${
-          error ? "border-coral" : "border-accent-fg/50"
+          // Coral is too faint on the accent background, so an invalid field gets a solid dashed underline.
+          error ? "border-dashed border-accent-fg" : "border-accent-fg/50"
         }`}
       />
     </span>
