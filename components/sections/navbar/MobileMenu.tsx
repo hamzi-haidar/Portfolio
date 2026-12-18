@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { NAV_SECTIONS } from "./links";
@@ -58,7 +59,7 @@ export default function MobileMenu({ open, origin, onClose }: Props) {
                     initial={{ y: "110%" }}
                     animate={{ y: 0, transition: { delay: reduce ? 0 : 0.25 + i * 0.08, duration: reduce ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] } }}
                     exit={{ y: "110%", transition: { duration: reduce ? 0 : 0.25 } }}
-                    className="flex min-h-11 items-baseline gap-4 py-2 font-display text-[clamp(2.75rem,14vw,5rem)] font-extrabold leading-none tracking-tight transition-colors hover:text-accent focus-visible:text-accent"
+                    className="flex min-h-11 items-baseline gap-4 py-2 font-display text-[clamp(1.75rem,8vw,5rem)] font-extrabold leading-none tracking-tight transition-colors hover:text-accent focus-visible:text-accent"
                   >
                     <span className="text-sm font-medium text-muted">0{i + 1}</span>
                     {t(id)}

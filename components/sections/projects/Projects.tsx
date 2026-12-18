@@ -18,7 +18,7 @@ export default function Projects() {
         <SplitText
           as="h2"
           text={t("heading")}
-          className="font-display text-6xl font-extrabold md:text-8xl"
+          className="font-display text-[min(11vw,3.75rem)] font-extrabold md:text-8xl"
         />
         {wildOasis && <WildOasis project={wildOasis} />}
         {recipeApp && <RecipeApp project={recipeApp} />}
