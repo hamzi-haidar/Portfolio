@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { motion, useScroll, useTransform } from "motion/react";
 import type { JourneyItem } from "@/lib/content";
 import { smoothScrollY } from "@/lib/smoothScrollY";
+import AllReposCard from "./AllReposCard";
 import JourneyIntro from "./JourneyIntro";
 import JourneyTimeline from "./JourneyTimeline";
 import PinnedCard from "./PinnedCard";
@@ -84,6 +85,9 @@ export default function PinnedTrack({ items }: { items: JourneyItem[] }) {
               rtl={rtl}
             />
           ))}
+          <li className="shrink-0" style={{ width: CARD_WIDTH }}>
+            <AllReposCard />
+          </li>
         </motion.ul>
         <JourneyTimeline items={items} progress={progress} stops={stops} rtl={rtl} />
       </div>

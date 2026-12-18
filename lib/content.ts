@@ -21,51 +21,78 @@ export type JourneyItem = {
   tags: string[];
   repo?: string;
   live?: string;
-  image?: ProjectImage;
+  /** Screens shown in the card deck, best first. */
+  images: ProjectImage[];
 };
 
-// "Then → Now": oldest first, ending with this site.
+const shot = (file: string, width: number, height: number): ProjectImage => ({
+  src: `/images/projects/${file}`,
+  width,
+  height,
+});
+
+const recipeAppScreens = [
+  shot("recipe-app-feed.jpg", 1440, 900),
+  shot("recipe-app-details.jpg", 1440, 900),
+  shot("recipe-app-home.jpg", 1440, 900),
+  shot("recipe-app-login.jpg", 1440, 900),
+];
+
+const wildOasisScreens = [
+  shot("wild-oasis-dashboard.jpg", 1600, 761),
+  shot("wild-oasis-bookings.jpg", 1119, 797),
+  shot("wild-oasis-cabins.jpg", 1440, 954),
+];
+
+// Oldest first, ending with this site. Only projects with a screenshot that holds up;
+// everything else is one click away through `allReposUrl`.
 export const journey: JourneyItem[] = [
-  { id: "omnifood", year: 2023, tags: ["HTML", "CSS", "JavaScript"], repo: `${GITHUB}/Omnifood` },
-  { id: "mapty", year: 2023, tags: ["Vanilla JS", "OOP", "Leaflet"], repo: `${GITHUB}/Mapty` },
   {
-    id: "usepopcorn",
-    year: 2024,
-    tags: ["React", "Custom hooks", "REST API"],
-    repo: `${GITHUB}/usepopcorn`,
-    image: { src: "/images/projects/usepopcorn.jpg", width: 1600, height: 736 },
+    id: "omnifood",
+    year: 2023,
+    tags: ["HTML", "CSS", "Responsive"],
+    repo: `${GITHUB}/Omnifood`,
+    images: [shot("omnifood.jpg", 1440, 800), shot("omnifood-2.jpg", 1440, 900), shot("omnifood-3.jpg", 1440, 900)],
+  },
+  {
+    id: "mapty",
+    year: 2023,
+    tags: ["OOP", "Geolocation", "Leaflet"],
+    repo: `${GITHUB}/Mapty`,
+    images: [shot("mapty.jpg", 1440, 881)],
   },
   {
     id: "worldwise",
     year: 2024,
     tags: ["React Router", "Context API", "Leaflet"],
     repo: `${GITHUB}/world-wise`,
-    image: { src: "/images/projects/worldwise.jpg", width: 1600, height: 732 },
+    images: [shot("worldwise-app.jpg", 1440, 881), shot("worldwise-city.jpg", 1440, 881), shot("worldwise.jpg", 1440, 659)],
   },
   {
-    id: "fastReactPizza",
+    id: "recipeApp",
     year: 2024,
-    tags: ["Redux Toolkit", "React Router", "Tailwind CSS"],
-    repo: `${GITHUB}/Fast-React-Pizza`,
-    image: { src: "/images/projects/fast-react-pizza.jpg", width: 1600, height: 749 },
+    tags: ["Figma", "PHP + MySQL", "React", "Framer Motion"],
+    repo: `${GITHUB}/recipe-app-fullstack`,
+    images: recipeAppScreens,
   },
-  { id: "fireboy", year: 2024, tags: ["JavaScript", "Team project", "SE Factory"] },
   {
     id: "wildOasis",
     year: 2024,
     tags: ["React Query", "Supabase", "Next.js"],
     repo: `${GITHUB}/wild-oasis`,
-    image: { src: "/images/projects/wild-oasis-dashboard.jpg", width: 1600, height: 761 },
+    images: wildOasisScreens,
   },
   {
-    id: "recipeApp",
-    year: 2025,
-    tags: ["Figma", "PHP + MySQL", "React", "Framer Motion"],
-    repo: `${GITHUB}/recipe-app-fullstack`,
-    image: { src: "/images/projects/recipe-app-collage.jpg", width: 1600, height: 733 },
+    id: "portfolio",
+    year: 2026,
+    tags: ["Next.js", "TypeScript", "Motion", "AI"],
+    repo: `${GITHUB}/Portfolio`,
+    images: [shot("portfolio.jpg", 1440, 900)],
   },
-  { id: "portfolio", year: 2026, tags: ["Next.js", "TypeScript", "Motion", "AI"], repo: `${GITHUB}/Portfolio` },
 ];
+
+/** Where the journey ends: every repo, including the ones not shown above. */
+export const allReposUrl = `${GITHUB}?tab=repositories`;
 
 export type FeaturedProject = {
   id: string;
@@ -83,16 +110,13 @@ export const featured: FeaturedProject[] = [
       { label: "Website", href: `${GITHUB}/the-wild-oasis-website` },
       { label: "Backend", href: `${GITHUB}/the-wild-oasis-backend` },
     ],
-    images: [
-      { src: "/images/projects/wild-oasis-dashboard.jpg", width: 1600, height: 761 },
-      { src: "/images/projects/wild-oasis-bookings.jpg", width: 1119, height: 797 },
-    ],
+    images: wildOasisScreens,
   },
   {
     id: "recipeApp",
     stack: ["Figma", "PHP", "MySQL", "React", "Tailwind CSS", "TanStack Query", "Framer Motion"],
     repos: [{ label: "Repository", href: `${GITHUB}/recipe-app-fullstack` }],
-    images: [{ src: "/images/projects/recipe-app-collage.jpg", width: 1600, height: 733 }],
+    images: recipeAppScreens,
   },
 ];
 

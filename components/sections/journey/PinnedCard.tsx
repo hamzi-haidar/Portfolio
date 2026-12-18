@@ -25,6 +25,8 @@ export default function PinnedCard({ item, index, travelled, viewportWidth, rtl 
   const rotate = useTransform(entered, [0, 1], [tilt * 4, 0]);
   const y = useTransform(entered, [0, 1], [60, 0]);
   const opacity = useTransform(entered, [0, 1], [0.3, 1]);
+  // The screenshot deck fans open as the card settles in.
+  const spread = useTransform(entered, [0.5, 1], [0, 0.35]);
 
   // The screenshot trails its card by a few px, mirrored in RTL.
   const parallaxX = useTransform(travelled, (d) => {
@@ -34,8 +36,10 @@ export default function PinnedCard({ item, index, travelled, viewportWidth, rtl 
   });
 
   return (
-    <motion.li style={{ scale, rotate, y, opacity, width: CARD_WIDTH }} className="shrink-0 will-change-transform">
-      <JourneyCard item={item} index={index} tilt={tilt} parallaxX={parallaxX} />
+    // No will-change here: with it, Chrome keeps the card drawn at its small entrance scale and stretches
+    // that image to full size, which makes the border and text look pixelated.
+    <motion.li style={{ scale, rotate, y, opacity, width: CARD_WIDTH }} className="shrink-0 has-[[data-swinging]]:z-10">
+      <JourneyCard item={item} tilt={tilt} parallaxX={parallaxX} spread={spread} />
     </motion.li>
   );
 }

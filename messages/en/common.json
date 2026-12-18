@@ -11,5 +11,13 @@
     "switchTo": "العربية",
     "label": "Change language"
   },
-  "skipToContent": "Skip to content"
+  "skipToContent": "Skip to content",
+  "deck": {
+    "drag": "Drag",
+    "label": "{title} screenshots. Drag, tap or use the arrow keys to see the next screen.",
+    "dot": "Show screen {n}",
+    "zoom": "Open screen {n} full size",
+    "close": "Close",
+    "pan": "Swipe to look around"
+  }
 }

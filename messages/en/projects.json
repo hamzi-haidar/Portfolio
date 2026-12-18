@@ -12,12 +12,24 @@
     "tag": "Full stack · 3 repos",
     "description": "A staff dashboard for a boutique hotel (bookings, check-ins, sales charts) plus a guest website in Next.js. When free hosting kept pausing the database, I moved Supabase into Docker so it always runs.",
     "dashboardAlt": "The Wild Oasis staff dashboard with sales charts and today's activity",
-    "bookingsAlt": "The Wild Oasis bookings table with status filters"
+    "bookingsAlt": "The Wild Oasis bookings table with status filters",
+    "cabinsAlt": "The Wild Oasis cabins table"
   },
   "recipeApp": {
     "title": "Recipe App",
     "tag": "Designed & built solo",
     "description": "I designed it in Figma, then built the whole thing: a PHP + MySQL API and a React front end where people sign up, share, comment on and star recipes.",
-    "alt": "Recipe App screens: recipe feed, recipe page and sign-up"
+    "screens": {
+      "feed": "Recipe App feed with recipe cards, stars and comments",
+      "details": "Recipe page with ingredients and steps",
+      "home": "Recipe App landing page",
+      "login": "Recipe App log-in screen"
+    },
+    "screenNames": {
+      "feed": "Feed",
+      "details": "Recipe",
+      "home": "Home",
+      "login": "Log in"
+    }
   }
 }

@@ -6,7 +6,7 @@ import PinnedTrack from "./PinnedTrack";
 import SwipeRow from "./SwipeRow";
 import { useIsPinned } from "./useIsPinned";
 
-/** "Then → Now": a pinned horizontal gallery on desktop, a native swipe row on mobile or reduced motion. */
+/** "Then → Now": a pinned horizontal gallery on desktop, a native swipe row on phones or with reduced motion. */
 export default function Journey() {
   const t = useTranslations("journey");
   const pinned = useIsPinned();
