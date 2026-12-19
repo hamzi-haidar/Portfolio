@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useSpring, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { circleOf } from "@/lib/geometry";
 import { useParallax, type ParallaxSource } from "./parallax";
 
 /** Closer than this (px, centre to centre) when one is let go, the two pieces snap into a magnet. */
@@ -15,11 +16,6 @@ const POP = { type: "spring", visualDuration: 0.45, bounce: 0.45 } as const;
 
 type Lean = { x: MotionValue<number>; y: MotionValue<number> };
 type Area = RefObject<HTMLDivElement | null>;
-
-const centre = (el: Element) => {
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-};
 
 /**
  * The parallax of a piece the reader can pick up: while it is held the parallax waits, so the piece stays under the
@@ -202,8 +198,8 @@ export default function MagnetPieces({ round, ...parallax }: Props) {
   /** Leans the pieces toward each other as they get close; on letting go, snaps them together if close enough. */
   const attract = (letGo: boolean) => {
     if (!coral.current || !blue.current || !area.current) return;
-    const a = centre(coral.current);
-    const b = centre(blue.current);
+    const a = circleOf(coral.current);
+    const b = circleOf(blue.current);
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const d = Math.hypot(dx, dy) || 1;

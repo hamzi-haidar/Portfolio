@@ -2,6 +2,7 @@
 
 import { motion, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { circleOf } from "@/lib/geometry";
 import { burstText } from "@/lib/particleText";
 
 const NAME = ["HAMZI", "HAIDAR"];
@@ -127,11 +128,7 @@ export default function NameButton({ ariaLabel, portalMessage, ready, reduceMoti
         onEnd: () => portal?.removeAttribute("data-collecting"),
         hazards: () => {
           guards = [...hero.querySelectorAll<HTMLElement>("[data-bug][data-active]")];
-          return guards.map((bug) => {
-            const r = bug.getBoundingClientRect();
-            // The radius from its layout size: the bounding box of a turned bug is larger than the bug.
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: bug.offsetWidth / 2 };
-          });
+          return guards.map(circleOf);
         },
         onHit: (index) => {
           guards[index]?.animate(BUG_POP, { duration: 400, easing: "ease-out" });
