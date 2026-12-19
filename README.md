@@ -2,7 +2,7 @@
 
 My personal portfolio: a one-page site in English and Arabic, with light and dark themes and a lot of motion.
 
-**Live site:** https://portfolio-hamzi-haidars-projects.vercel.app
+**Live site:** https://portfolio-hamzi.vercel.app
 
 ## What's on the page
 
@@ -42,13 +42,13 @@ npm run dev
 
 Then open http://localhost:3000. It picks your browser's language; English is at `/en` and Arabic at `/ar`.
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the development server |
-| `npm run lint` | Runs ESLint |
-| `npx tsc --noEmit` | Type-checks the project |
-| `npm run build` | Builds for production |
-| `npm run start` | Serves the production build |
+| Command            | What it does                  |
+| ------------------ | ----------------------------- |
+| `npm run dev`      | Starts the development server |
+| `npm run lint`     | Runs ESLint                   |
+| `npx tsc --noEmit` | Type-checks the project       |
+| `npm run build`    | Builds for production         |
+| `npm run start`    | Serves the production build   |
 
 No environment variables are needed.
 
