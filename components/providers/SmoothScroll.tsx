@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { useEffect } from "react";
 import { frame, cancelFrame } from "motion/react";
 import { smoothScrollY } from "@/lib/smoothScrollY";
+import { prefersReducedMotion } from "@/lib/useReducedMotion";
 
 /**
  * Inertia scrolling with Lenis, driven by Motion's frame loop so scroll-linked
@@ -12,7 +13,7 @@ import { smoothScrollY } from "@/lib/smoothScrollY";
  */
 export default function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -80 } });
     smoothScrollY.set(lenis.animatedScroll);

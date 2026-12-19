@@ -4,6 +4,7 @@ import { AnimatePresence, motion, type MotionValue } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Bug from "@/components/ui/Bug";
+import { circleOf } from "@/lib/geometry";
 import { burstText } from "@/lib/particleText";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import FooterLetter from "./FooterLetter";
@@ -138,7 +139,6 @@ export default function Wordmark({ progress }: { progress: MotionValue<number> }
       anchor: el,
       portal: target.current,
       game: {
-        onScore: () => {},
         // Aim matters: only pixels released right over the ring count.
         catchRadius: 1.4,
         onDrop: (dropped) => {
@@ -151,11 +151,7 @@ export default function Wordmark({ progress }: { progress: MotionValue<number> }
           });
         },
         hazards: () =>
-          bugs.current.flatMap((bug) => {
-            if (!bug) return [];
-            const r = bug.getBoundingClientRect();
-            return [{ x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }];
-          }),
+          bugs.current.flatMap((bug) => (bug ? [circleOf(bug)] : [])),
         onHit: () => {
           lastDrop.current = 0;
           setGame((g) => ({ ...g, combo: 1, hits: g.hits + 1 }));
