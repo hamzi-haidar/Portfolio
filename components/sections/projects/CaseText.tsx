@@ -1,22 +1,20 @@
-import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import type { FeaturedProject } from "@/lib/content";
+import RepoLinks from "./RepoLinks";
+import StackChips from "./StackChips";
 
-type Props = {
-  title: string;
-  tag: string;
-  description: string;
-  children: ReactNode;
-};
-
-/** Title, tag, description and any extra content (chips, links) of a case study. */
-export default function CaseText({ title, tag, description, children }: Props) {
+/** The text of a case study: its tag, title and description (from projects.<id>), then its stack and repositories. */
+export default function CaseText({ project }: { project: FeaturedProject }) {
+  const t = useTranslations(`projects.${project.id}`);
   return (
     <div className="flex flex-col gap-5">
       <p className="w-fit rounded-full border border-accent px-3 py-1 text-xs font-semibold tracking-wide text-accent uppercase">
-        {tag}
+        {t("tag")}
       </p>
-      <h3 className="font-display text-4xl font-extrabold md:text-5xl">{title}</h3>
-      <p className="max-w-prose text-lg leading-relaxed text-muted">{description}</p>
-      {children}
+      <h3 className="font-display text-4xl font-extrabold md:text-5xl">{t("title")}</h3>
+      <p className="max-w-prose text-lg leading-relaxed text-muted">{t("description")}</p>
+      <StackChips items={project.stack} />
+      <RepoLinks repos={project.repos} />
     </div>
   );
 }
