@@ -159,3 +159,13 @@ html[data-blueprint] main section::before {
 html[data-blueprint] footer::before {
   content: "<footer> " attr(aria-label);
 }
+
+/* The bugs of the easter-egg games (components/ui/Bug.tsx) twitch as they crawl. */
+@keyframes bug-wiggle {
+  from {
+    rotate: -8deg;
+  }
+  to {
+    rotate: 8deg;
+  }
+}
