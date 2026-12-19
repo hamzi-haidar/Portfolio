@@ -7,7 +7,7 @@ import Lightbox, { ExpandIcon } from "@/components/ui/Lightbox";
 import type { ProjectImage } from "@/lib/content";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-export type Strip = { image: ProjectImage; name: string; alt: string };
+type Strip = { image: ProjectImage; name: string; alt: string };
 
 type Labels = {
   /** Short word shown in the custom cursor, e.g. "Drag". */
