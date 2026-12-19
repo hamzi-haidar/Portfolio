@@ -15,7 +15,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Navbar />
-      <main id="main">
+      {/* Clip here, not on body: body overflow moves to the viewport, which mobile browsers widen anyway. */}
+      <main id="main" className="overflow-x-clip">
         <Hero />
         <Journey />
         <Projects />

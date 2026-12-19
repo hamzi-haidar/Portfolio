@@ -1,6 +1,7 @@
 "use client";
 
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useEffect, useRef } from "react";
 
 /** A number that counts up from 0 the first time it scrolls into view. */
@@ -12,7 +13,12 @@ export default function CountUp({ value }: { value: number }) {
   const rounded = useTransform(count, (v) => Math.round(v));
 
   useEffect(() => {
-    if (!inView || reduce) return;
+    // Reduced motion is only known after hydration, when the count may already sit at 0.
+    if (reduce) {
+      count.set(value);
+      return;
+    }
+    if (!inView) return;
     const controls = animate(count, value, { duration: 1.8, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
   }, [inView, reduce, count, value]);

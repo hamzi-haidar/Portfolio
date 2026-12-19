@@ -1,15 +1,27 @@
 {
   "meta": {
     "title": "Hamzi Haidar · Frontend Developer",
-    "description": "Frontend developer and former React instructor building fast, animated, accessible interfaces with React, Next.js, TypeScript and AI."
+    "description": "Frontend developer with full-stack experience. I build fast, animated, accessible interfaces with React, Next.js, TypeScript and AI, and teach JavaScript and React."
   },
   "theme": {
+    "toggle": "Toggle theme",
     "toLight": "Switch to light mode",
     "toDark": "Switch to dark mode"
   },
   "language": {
-    "switchTo": "العربية",
-    "label": "Change language"
+    "switchTo": "العربية"
   },
-  "skipToContent": "Skip to content"
+  "skipToContent": "Skip to content",
+  "deck": {
+    "drag": "Drag",
+    "label": "{title} screenshots. Drag, tap or use the arrow keys to see the next screen.",
+    "dot": "Show screen {n}",
+    "zoom": "Open screen {n} full size",
+    "close": "Close",
+    "pan": "Swipe to look around"
+  },
+  "blueprint": {
+    "on": "Blueprint mode: this is how the site is built. Type hamzi again to leave.",
+    "off": "Back to the finished site."
+  }
 }

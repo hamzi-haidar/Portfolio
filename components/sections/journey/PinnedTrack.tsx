@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import type { JourneyItem } from "@/lib/content";
+import { smoothScrollY } from "@/lib/smoothScrollY";
+import AllReposCard from "./AllReposCard";
 import JourneyIntro from "./JourneyIntro";
 import JourneyTimeline from "./JourneyTimeline";
 import PinnedCard from "./PinnedCard";
 import { CARD_WIDTH, GAP, INTRO_WIDTH, PAD, cardStart, clamp01 } from "./constants";
 
-type Metrics = { viewportWidth: number; viewportHeight: number; distance: number };
+type Metrics = { viewportWidth: number; viewportHeight: number; distance: number; sectionTop: number };
 
 /**
  * Tall section with a sticky full-height stage: vertical scroll moves the track sideways.
@@ -20,12 +22,13 @@ export default function PinnedTrack({ items }: { items: JourneyItem[] }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
-  const [metrics, setMetrics] = useState<Metrics>({ viewportWidth: 1440, viewportHeight: 900, distance: 0 });
+  const [metrics, setMetrics] = useState<Metrics>({ viewportWidth: 1440, viewportHeight: 900, distance: 0, sectionTop: 0 });
 
   useEffect(() => {
+    const section = sectionRef.current;
     const stage = stageRef.current;
     const track = trackRef.current;
-    if (!stage || !track) return;
+    if (!section || !stage || !track) return;
 
     const measure = () => {
       const viewportWidth = stage.clientWidth;
@@ -33,17 +36,26 @@ export default function PinnedTrack({ items }: { items: JourneyItem[] }) {
         viewportWidth,
         viewportHeight: stage.clientHeight,
         distance: Math.max(0, track.offsetWidth - viewportWidth),
+        sectionTop: section.getBoundingClientRect().top + window.scrollY,
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     observer.observe(track);
+    // Content above can change height (fonts, images), which moves where the section starts.
+    observer.observe(document.body);
     return () => observer.disconnect();
   }, []);
 
+  // Lenis already eases the scroll, so no extra spring here (it overshot and pulled back on slow
+  // scrolls). Its sub-pixel position is used because whole-pixel scrollY makes the track step.
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+  const progress = useTransform(() => {
+    const y = smoothScrollY.get();
+    if (y === null || !metrics.distance) return scrollYProgress.get();
+    return clamp01((y - metrics.sectionTop) / metrics.distance);
+  });
 
   const travelled = useTransform(progress, (p) => p * metrics.distance);
   const x = useTransform(travelled, (d) => (rtl ? d : -d));
@@ -73,6 +85,9 @@ export default function PinnedTrack({ items }: { items: JourneyItem[] }) {
               rtl={rtl}
             />
           ))}
+          <li className="shrink-0" style={{ width: CARD_WIDTH }}>
+            <AllReposCard />
+          </li>
         </motion.ul>
         <JourneyTimeline items={items} progress={progress} stops={stops} rtl={rtl} />
       </div>

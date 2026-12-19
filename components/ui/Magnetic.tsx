@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useRef } from "react";
 
 /** Pulls its child toward the pointer while hovered, then springs back. */

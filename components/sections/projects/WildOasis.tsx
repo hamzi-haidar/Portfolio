@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRef } from "react";
@@ -18,7 +19,7 @@ export default function WildOasis({ project }: { project: FeaturedProject }) {
   const t = useTranslations("projects.wildOasis");
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [dashboard, bookings] = project.images;
+  const [dashboard, bookings, cabins] = project.images;
 
   const zoom = useScroll({ target: ref, offset: ["start end", "center center"] });
   const scale = useTransform(zoom.scrollYProgress, [0, 1], [0.7, 1]);
@@ -30,11 +31,12 @@ export default function WildOasis({ project }: { project: FeaturedProject }) {
 
   const drift = useScroll({ target: ref, offset: ["start end", "end start"] });
   const floatY = useTransform(drift.scrollYProgress, [0, 1], [90, -90]);
+  const floatYSlow = useTransform(drift.scrollYProgress, [0, 1], [-40, 60]);
 
   return (
     <article className="flex flex-col gap-16">
       <div ref={ref} className="relative">
-        <motion.div style={reduce ? undefined : { scale, clipPath }} className="origin-center will-change-transform">
+        <motion.div style={{ scale: reduce ? 1 : scale, clipPath: reduce ? "none" : clipPath }} className="origin-center">
           <TiltFrame>
             <Image
               src={dashboard.src}
@@ -47,8 +49,23 @@ export default function WildOasis({ project }: { project: FeaturedProject }) {
           </TiltFrame>
         </motion.div>
         <motion.div
-          style={reduce ? undefined : { y: floatY }}
-          className="relative z-10 mx-auto mt-6 w-[85%] md:absolute md:-bottom-16 md:-end-6 md:mt-0 md:w-[38%] lg:-end-12"
+          style={{ y: reduce ? 0 : floatYSlow }}
+          className="relative z-10 hidden will-change-transform md:absolute md:-top-14 md:-start-6 md:block md:w-[30%] lg:-start-12"
+        >
+          <TiltFrame className="shadow-2xl">
+            <Image
+              src={cabins.src}
+              width={cabins.width}
+              height={cabins.height}
+              alt={t("cabinsAlt")}
+              sizes="30vw"
+              className="h-auto w-full"
+            />
+          </TiltFrame>
+        </motion.div>
+        <motion.div
+          style={{ y: reduce ? 0 : floatY }}
+          className="relative z-10 mx-auto mt-6 w-[85%] will-change-transform md:absolute md:-bottom-16 md:-end-6 md:mt-0 md:w-[38%] lg:-end-12"
         >
           <TiltFrame className="shadow-2xl">
             <Image

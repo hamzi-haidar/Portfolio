@@ -1,9 +1,12 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useRef, type ReactNode } from "react";
 
 const spring = { stiffness: 180, damping: 20, mass: 0.6 };
+/** Radius of the spotlight in px. */
+const GLOW = 380;
 
 type Props = {
   children: ReactNode;
@@ -25,7 +28,6 @@ export default function TiltFrame({ children, className = "", maxTilt = 5 }: Pro
   const glow = useSpring(useMotionValue(0), spring);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(380px circle at ${x}px ${y}px, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%)`;
 
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduce || e.pointerType !== "mouse" || !ref.current) return;
@@ -50,15 +52,26 @@ export default function TiltFrame({ children, className = "", maxTilt = 5 }: Pro
       ref={ref}
       onPointerMove={move}
       onPointerLeave={reset}
-      style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 1000 }}
+      style={{ rotateX: reduce ? 0 : rotateX, rotateY: reduce ? 0 : rotateY, transformPerspective: 1000 }}
       className={`relative overflow-hidden rounded-2xl border border-line bg-surface ${className}`}
     >
       {children}
       {!reduce && (
+        // The spotlight is a fixed gradient disc moved with a transform: changing a gradient's position
+        // would repaint the whole screenshot on every pointer move.
         <motion.div
           aria-hidden="true"
-          style={{ background: spotlight, opacity: glow }}
-          className="pointer-events-none absolute inset-0"
+          style={{
+            x,
+            y,
+            opacity: glow,
+            width: GLOW * 2,
+            height: GLOW * 2,
+            left: -GLOW,
+            top: -GLOW,
+            background: "radial-gradient(circle closest-side, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%)",
+          }}
+          className="pointer-events-none absolute will-change-transform"
         />
       )}
     </motion.div>

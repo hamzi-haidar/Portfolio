@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
@@ -18,7 +19,12 @@ function Word({ word, highlight, progress, start, end, animated }: WordProps) {
   const opacity = useTransform(progress, [start, end], [0.15, 1]);
 
   return (
-    <motion.span style={animated ? { opacity } : undefined} className={highlight ? "text-accent" : undefined}>
+    // Its own layer lets the scroll-linked fade run on the compositor instead of repainting the sentence each frame.
+    <motion.span
+      // A plain 1 (not undefined) clears the scroll-linked value if reduced motion turns on after hydration.
+      style={{ opacity: animated ? opacity : 1 }}
+      className={[highlight && "text-accent", animated && "will-change-[opacity]"].filter(Boolean).join(" ") || undefined}
+    >
       {word}
     </motion.span>
   );

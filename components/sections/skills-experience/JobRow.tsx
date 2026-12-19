@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Job } from "@/lib/content";
 
@@ -34,20 +35,24 @@ export default function JobRow({ job, open, onToggle }: Props) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full cursor-pointer items-center gap-4 py-8 text-start transition-transform duration-500 ease-out-expo ltr:group-hover:translate-x-4 rtl:group-hover:-translate-x-4 md:gap-8"
+        className="flex w-full cursor-pointer items-start gap-6 py-9 ps-5 text-start transition-transform duration-500 ease-out-expo ltr:group-hover:translate-x-4 rtl:group-hover:-translate-x-4 md:items-center md:gap-8 md:py-8 md:ps-8"
       >
-        <span className="flex flex-1 flex-col gap-2 md:flex-row md:items-baseline md:gap-8">
-          <span className="font-display text-2xl font-bold md:w-2/5 md:text-4xl">{t("company")}</span>
-          <span className="flex-1 text-muted">{t("role")}</span>
-          <span className="text-sm text-muted tabular-nums">
+        {/* Mobile: dates, company, role stacked with room to breathe. Desktop: one row. */}
+        <span className="flex flex-1 flex-col gap-1.5 md:flex-row md:items-baseline md:gap-8">
+          <span className="order-first text-xs font-semibold uppercase tracking-widest text-accent tabular-nums md:order-last md:text-sm md:font-normal md:normal-case md:tracking-normal md:text-muted">
             {month(job.start)} – {month(job.end)}
           </span>
+          <span className="font-display text-xl font-bold sm:text-2xl md:w-2/5 md:text-3xl lg:text-4xl">{t("company")}</span>
+          <span className="text-sm leading-relaxed text-muted md:flex-1 md:text-base">{t("role")}</span>
         </span>
         <span
           aria-hidden="true"
-          className={`font-display text-3xl leading-none text-accent transition-transform duration-300 ${open ? "rotate-45" : ""}`}
+          className={`mt-5 grid size-10 shrink-0 place-items-center rounded-full border border-line text-accent transition-transform duration-300 md:mt-0 ${open ? "rotate-45" : ""}`}
         >
-          +
+          {/* Drawn, not typed: a "+" character sits off-centre depending on the font. */}
+          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M8 2v12M2 8h12" />
+          </svg>
         </span>
       </button>
 
@@ -63,7 +68,7 @@ export default function JobRow({ job, open, onToggle }: Props) {
             transition={reduce ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <p className="max-w-2xl pb-8 text-muted md:ps-4">{t("description")}</p>
+            <p className="max-w-2xl pb-8 ps-5 text-muted md:ps-8">{t("description")}</p>
           </motion.div>
         )}
       </AnimatePresence>

@@ -3,14 +3,15 @@
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   useVelocity,
   wrap,
 } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
@@ -24,7 +25,9 @@ const BASE_SPEED = 4;
 export default function SkillsBand() {
   const t = useTranslations("hero.skills");
   const reduce = useReducedMotion();
-  const hovered = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+  // Off screen the band stands still, so it costs nothing while the rest of the page scrolls.
+  const moving = useInView(ref) && !reduce;
 
   const offset = useMotionValue(0);
   const { scrollY } = useScroll();
@@ -34,23 +37,24 @@ export default function SkillsBand() {
   const x = useTransform(offset, (v) => `${wrap(-100 / COPIES, 0, v)}%`);
 
   useAnimationFrame((_, delta) => {
-    if (reduce || hovered.current) return;
+    if (!moving) return;
     const direction = boost.get() < 0 ? -1 : 1;
     offset.set(offset.get() - (BASE_SPEED / COPIES) * (delta / 1000) * (1 + Math.abs(boost.get())) * direction);
   });
 
   return (
-    <div className="overflow-hidden py-10">
+    <div ref={ref} className="overflow-hidden py-10">
       <motion.div
         aria-label={t("label")}
         role="group"
         className="-rotate-2 bg-surface py-6 [border-block:1px_solid_var(--line)]"
-        onPointerEnter={() => (hovered.current = true)}
-        onPointerLeave={() => (hovered.current = false)}
       >
-        <motion.div style={reduce ? undefined : { skewX: skew }}>
-          {/* The track is always left-to-right so the loop is identical in RTL. */}
-          <motion.ul dir="ltr" style={{ x }} className="flex w-max items-center">
+        {/*
+          The track and its container are always left-to-right so the loop is identical in RTL:
+          in an RTL container the wide track would line up from the right edge and slide out of view.
+        */}
+        <motion.div dir="ltr" style={{ skewX: moving ? skew : 0 }}>
+          <motion.ul style={{ x }} className="flex w-max items-center will-change-transform">
             {Array.from({ length: COPIES }, (_, copy) =>
               SKILLS.map((skill) => (
                 <li

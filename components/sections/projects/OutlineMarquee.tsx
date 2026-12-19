@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useRef } from "react";
 
 type Word = { text: string; filled?: boolean };
@@ -24,7 +25,7 @@ export default function OutlineMarquee() {
       {rows.map((words, r) => (
         <motion.div
           key={r}
-          style={reduce ? undefined : { x: xs[r] }}
+          style={{ x: reduce ? 0 : xs[r] }}
           className="flex w-max gap-[0.4em] font-display text-[clamp(4rem,10vw,9.5rem)] leading-none font-extrabold whitespace-nowrap will-change-transform"
         >
           {[0, 1].flatMap((copy) =>

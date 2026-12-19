@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { links } from "@/lib/content";
 import CopyEmail from "./CopyEmail";
-import DisabledCvLink from "./DisabledCvLink";
 
 const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
 
@@ -22,9 +21,6 @@ export default function ContactLinks() {
         <a href={links.linkedin} target="_blank" rel="noreferrer" className={linkClass}>
           {t("linkedin")}
         </a>
-      </li>
-      <li>
-        <DisabledCvLink />
       </li>
     </ul>
   );

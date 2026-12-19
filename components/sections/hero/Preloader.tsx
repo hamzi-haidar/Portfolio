@@ -48,7 +48,8 @@ export default function Preloader() {
           </p>
           <motion.p
             dir="ltr"
-            className="self-end font-display text-[clamp(96px,22vw,320px)] font-bold leading-none tabular-nums"
+            // A fixed box sized for "100%": growing from "9%" to "100%" would otherwise shift the layout.
+            className="w-[4.2ch] self-end text-right font-display text-[clamp(96px,22vw,320px)] font-bold leading-none tabular-nums"
           >
             {percent}
           </motion.p>
