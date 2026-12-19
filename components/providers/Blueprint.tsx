@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/lib/useReducedMotion";
 
 /** Typing either spelling of the name, anywhere outside a text field, toggles the mode. */
 const SECRETS = ["hamzi", "حمزة"];
@@ -33,8 +34,7 @@ export default function Blueprint() {
       const root = document.documentElement;
       const on = !root.hasAttribute("data-blueprint");
       const apply = () => root.toggleAttribute("data-blueprint", on);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce || !document.startViewTransition) apply();
+      if (prefersReducedMotion() || !document.startViewTransition) apply();
       else {
         const transition = document.startViewTransition(apply);
         transition.ready

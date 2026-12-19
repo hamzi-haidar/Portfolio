@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "./useReducedMotion";
+
 /**
  * Switching language re-renders the whole page in the other language. This keeps the reader where they were
  * and reveals the new language with a circle that grows out of the language button (a View Transition).
@@ -39,8 +41,7 @@ function scrollToAnchor({ id, ratio }: Anchor) {
 export function switchLocale(trigger: HTMLElement, navigate: () => void) {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(readAnchor()));
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !document.startViewTransition) {
+  if (prefersReducedMotion() || !document.startViewTransition) {
     navigate();
     return;
   }

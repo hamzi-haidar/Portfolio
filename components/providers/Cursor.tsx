@@ -2,6 +2,8 @@
 
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 const INTERACTIVE = "a, button, input, textarea, select, [data-cursor]";
 
@@ -11,7 +13,10 @@ const INTERACTIVE = "a, button, input, textarea, select, [data-cursor]";
  * Only on devices with a fine pointer and when motion is allowed.
  */
 export default function Cursor() {
-  const [enabled, setEnabled] = useState(false);
+  // Both read false on the server, so the cursor appears only after hydration and the markup always matches.
+  const fine = useMediaQuery("(pointer: fine)");
+  const reduce = useReducedMotion();
+  const enabled = fine && !reduce;
   const [label, setLabel] = useState("");
   const [active, setActive] = useState(false);
   const x = useMotionValue(-100);
@@ -20,13 +25,7 @@ export default function Cursor() {
   const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
 
   useEffect(() => {
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduce) return;
-    // Enabling after mount keeps server and client markup identical.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEnabled(true);
-
+    if (!enabled) return;
     const move = (e: PointerEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
@@ -42,7 +41,7 @@ export default function Cursor() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerover", over);
     };
-  }, [x, y]);
+  }, [enabled, x, y]);
 
   if (!enabled) return null;
 
