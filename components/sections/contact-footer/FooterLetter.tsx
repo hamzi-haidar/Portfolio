@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Props = {
   letter: string;
@@ -21,8 +22,9 @@ export default function FooterLetter({ letter, index, total, progress }: Props) 
 
   return (
     <span className="inline-block overflow-hidden">
-      <motion.span style={reduce ? undefined : { y, rotate }} className="inline-block">
+      <motion.span style={{ y: reduce ? 0 : y, rotate: reduce ? 0 : rotate }} className="inline-block">
         <motion.span
+          data-glyph
           whileHover={reduce ? undefined : { y: "-6%" }}
           transition={{ type: "spring", stiffness: 300, damping: 14 }}
           className="inline-block text-accent transition-colors hover:text-coral"
