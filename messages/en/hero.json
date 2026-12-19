@@ -3,11 +3,11 @@
     "label": "Hamzi Haidar · Portfolio 2026"
   },
   "kicker": "Frontend developer · full-stack capable",
-  "nameAria": "Hamzi Haidar. Click to scatter the letters.",
+  "nameAria": "Hamzi Haidar. Click to break pieces off the letters.",
   "subline": "I'm Hamzi Haidar, a self-taught developer. I build fast, accessible React and Next.js interfaces full of motion, connect them to real backends, and teach JavaScript and React to new developers.",
   "ctaJourney": "See the journey",
   "ctaContact": "Get in touch",
-  "hint": "Psst: click my name.",
+  "hint": "Psst: click my name. More than once.",
   "skills": {
     "label": "Core skills"
   },
@@ -17,5 +17,7 @@
     "monthsTeaching": "Months teaching JavaScript & React",
     "technologies": "Technologies and tools I work with"
   },
-  "statement": "I taught myself to *code*, then taught *JavaScript* and *React* to others. Now I build interfaces that feel *alive*: fast, accessible, full of *motion*, and backed by real APIs."
+  "statement": "I taught myself to *code*, then taught *JavaScript* and *React* to others. Now I build interfaces that feel *alive*: fast, accessible, full of *motion*, and backed by real APIs.",
+  "portalMessage": "LET'S BUILD",
+  "portalHint": "Find a way to pick up all the pixels and drop them in this circle"
 }
