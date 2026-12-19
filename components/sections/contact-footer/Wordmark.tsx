@@ -139,7 +139,6 @@ export default function Wordmark({ progress }: { progress: MotionValue<number> }
       anchor: el,
       portal: target.current,
       game: {
-        onScore: () => {},
         // Aim matters: only pixels released right over the ring count.
         catchRadius: 1.4,
         onDrop: (dropped) => {

@@ -56,7 +56,7 @@ type Box = { x0: number; y0: number; x1: number; y1: number };
 
 type Game = {
   /** Particles swallowed so far, out of all of them. Called as they go in. */
-  onScore: (score: number, total: number) => void;
+  onScore?: (score: number, total: number) => void;
   /** After each drop or throw, once all of it has landed, with the particles it got into the portal. */
   onDrop?: (dropped: number) => void;
   /**
@@ -99,9 +99,7 @@ type Options = {
   bounds: HTMLElement;
   /** How much of the top of the viewport is covered (px), by a fixed navbar say: the particles stay below it. */
   topCover?: () => number;
-  /** Share of particles drawn in a second colour instead of the text colour. */
-  accentShare?: number;
-  /** That second colour: a CSS custom property name. Defaults to the accent. */
+  /** The second colour (see ACCENT_SHARE): a CSS custom property name. Defaults to the accent. */
   accentVar?: string;
   /** Called when the particles are home and the real text should show again. */
   onSettled: () => void;
@@ -174,6 +172,8 @@ const RING_MS = 1400;
 const TRAIL_MS = 280;
 /** Out of view for this long (ms) and the effect ends. */
 const AWAY_MS = 250;
+/** Share of particles drawn in a second colour instead of the text colour. */
+const ACCENT_SHARE = 0.28;
 
 export function burstText(
   letters: HTMLElement[],
@@ -181,7 +181,6 @@ export function burstText(
     origin,
     bounds,
     topCover,
-    accentShare = 0.28,
     accentVar = "--accent",
     onSettled,
     anchor = letters[0].parentElement ?? letters[0],
@@ -287,7 +286,7 @@ export function burstText(
         tx: 0,
         ty: 0,
         wait: ((x / width) * 420 + Math.random() * 140) | 0,
-        c: Math.random() < accentShare ? accentIndex : letterColour[owner],
+        c: Math.random() < ACCENT_SHARE ? accentIndex : letterColour[owner],
         lc: letterColour[owner],
         o: Math.random(),
         pinned: partial,
@@ -935,7 +934,7 @@ export function burstText(
     // The score as it happens, so a progress display can count up while the portal swallows.
     if (game && !finished && entered !== reported) {
       reported = entered;
-      game.onScore(entered, total);
+      game.onScore?.(entered, total);
     }
 
     rings = rings.filter((ring) => now - ring.at < ring.ms);
