@@ -1,0 +1,50 @@
+{
+  "label": "The journey",
+  "then": "Then",
+  "now": "Now",
+  "arrow": "→",
+  "text": "Every project here is on my GitHub. Keep scrolling and watch the code grow up.",
+  "hint": "Scroll ↓ to move →",
+  "code": "Code ↗",
+  "codeLabel": "{title} source code on GitHub",
+  "imageAlt": "{title} screenshot",
+  "timelineLabel": "Journey progress",
+  "items": {
+    "omnifood": {
+      "title": "Omnifood & Bankist",
+      "description": "My first landing page and a banking UI. Learning layout, the DOM and how the web really works."
+    },
+    "mapty": {
+      "title": "Pig Game & Mapty",
+      "description": "Game logic, classes and a workout map. Turning ideas into things people can click."
+    },
+    "usepopcorn": {
+      "title": "usePopcorn",
+      "description": "Search movies, rate them and track watch time. My first real React state."
+    },
+    "worldwise": {
+      "title": "WorldWise",
+      "description": "A travel tracker that pins every city you visit on a live map."
+    },
+    "fastReactPizza": {
+      "title": "Fast React Pizza",
+      "description": "Order flow, cart and global state, styled with Tailwind for the first time."
+    },
+    "fireboy": {
+      "title": "Fireboy & Watergirl",
+      "description": "A two-player browser game built with a team at SE Factory."
+    },
+    "wildOasis": {
+      "title": "The Wild Oasis",
+      "description": "A hotel staff dashboard and a customer website sharing one Supabase backend."
+    },
+    "recipeApp": {
+      "title": "Recipe App",
+      "description": "Designed in Figma, built end to end: sign up, share, comment on and star recipes."
+    },
+    "portfolio": {
+      "title": "This portfolio",
+      "description": "Built with Claude Code as my pair programmer. You are scrolling it right now."
+    }
+  }
+}

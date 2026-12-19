@@ -1,0 +1,17 @@
+{
+  "preloader": { "label": "Hamzi Haidar · Portfolio 2026" },
+  "kicker": "Frontend developer & React instructor",
+  "nameAria": "Hamzi Haidar. Click to scatter the letters.",
+  "subline": "I'm Hamzi Haidar. I studied graphic design, taught myself to code, and now I build fast, accessible React interfaces full of motion, and teach others how to do the same.",
+  "ctaJourney": "See the journey",
+  "ctaContact": "Get in touch",
+  "hint": "Psst: click my name.",
+  "skills": { "label": "Core skills" },
+  "stats": {
+    "label": "Numbers",
+    "repos": "Public repositories",
+    "monthsTeaching": "Months teaching React",
+    "projects": "Projects built"
+  },
+  "statement": "I studied graphic design, taught myself to *code*, then taught *React* to others. Now I build interfaces that feel *alive*: fast, accessible and full of *motion*."
+}

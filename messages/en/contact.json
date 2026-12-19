@@ -1,0 +1,45 @@
+{
+  "label": "Contact",
+  "heading": "Let's build something that moves.",
+  "form": {
+    "intro": "Hi Hamzi, my name is",
+    "company": "and I work at",
+    "topic": "I'd love to talk about",
+    "email": "Reach me at",
+    "end": ".",
+    "labels": {
+      "name": "Your name",
+      "company": "Your company",
+      "topic": "What you'd like to talk about",
+      "email": "Your email"
+    },
+    "placeholders": {
+      "name": "your name",
+      "company": "company",
+      "topic": "a frontend role",
+      "email": "you@email.com"
+    },
+    "errors": {
+      "name": "Tell me your name so I know who to answer.",
+      "email": "I need a valid email to reply to."
+    },
+    "send": "Send it",
+    "sent": "Sent! Your email app should be open.",
+    "sentButton": "Sent",
+    "mail": {
+      "subject": "Hello from {name}",
+      "body": "Hi Hamzi,\n\nMy name is {name}.\nI would love to talk about {topic}.\n\nYou can reach me at {email}.",
+      "bodyWork": "Hi Hamzi,\n\nMy name is {name} and I work at {company}.\nI would love to talk about {topic}.\n\nYou can reach me at {email}."
+    },
+    "defaultTopic": "working together"
+  },
+  "links": {
+    "email": "Email",
+    "copy": "Copy email address",
+    "copied": "Copied!",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "cv": "Download CV",
+    "cvSoon": "Updated CV coming soon"
+  }
+}

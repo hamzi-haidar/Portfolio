@@ -1,0 +1,21 @@
+{
+  "eyebrow": "Experience",
+  "title": "Experience",
+  "jobs": {
+    "objectia": {
+      "company": "Objectia Academy",
+      "role": "Frontend Developer & React Instructor",
+      "description": "Taught React with a focus on real-world skills, best practices and optimization. Built and debugged projects with students so they could ship production-ready apps with confidence."
+    },
+    "brainkets": {
+      "company": "Brainkets",
+      "role": "Web Development Intern",
+      "description": "[TO FILL: what you built at Brainkets]"
+    },
+    "violet": {
+      "company": "Violet programming",
+      "role": "Web Development Instructor",
+      "description": "[TO FILL: what you taught at Violet programming]"
+    }
+  }
+}
