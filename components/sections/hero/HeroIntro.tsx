@@ -3,12 +3,14 @@
 import { motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Magnetic from "@/components/ui/Magnetic";
 import Decor from "./Decor";
 import IntroItem from "./IntroItem";
 import NameButton from "./NameButton";
 import { useIntroReady } from "./intro";
+import type { Point } from "./nameParticles";
+import { useNameEgg } from "./useNameEgg";
 
 /** The opening screen: kicker, name, subline, calls to action and decorative parallax. */
 export default function HeroIntro() {
@@ -16,8 +18,8 @@ export default function HeroIntro() {
   const reduce = useReducedMotion();
   const ready = useIntroReady();
   const ref = useRef<HTMLElement>(null);
-  // Wins of the hidden portal game: each one puts the magnet's pieces back.
-  const [round, setRound] = useState(0);
+  const magnetRef = useRef<Point | null>(null);
+  const { awake, wins, wake, breakAt } = useNameEgg(ref, magnetRef, t("portalMessage"));
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -28,7 +30,8 @@ export default function HeroIntro() {
   const lift = useTransform(scrollYProgress, [0, 1], [0, -90]);
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse") return;
+    // While a button is down the parallax waits, so a piece being dragged stays under the pointer.
+    if (reduce || e.pointerType !== "mouse" || e.buttons) return;
     mouseX.set((e.clientX / window.innerWidth) * 2 - 1);
     mouseY.set((e.clientY / window.innerHeight) * 2 - 1);
   };
@@ -40,7 +43,17 @@ export default function HeroIntro() {
       onPointerMove={onPointerMove}
       className="relative flex min-h-dvh items-center overflow-hidden px-6 pb-16 pt-28 sm:px-10"
     >
-      {!reduce && <Decor mouseX={mouseX} mouseY={mouseY} scrollProgress={scrollYProgress} round={round} />}
+      {!reduce && (
+        <Decor
+          mouseX={mouseX}
+          mouseY={mouseY}
+          scrollProgress={scrollYProgress}
+          awake={awake}
+          wins={wins}
+          magnetRef={magnetRef}
+          onMagnetMove={wake}
+        />
+      )}
 
       <motion.div
         style={{ scale: reduce ? 1 : scale, opacity: reduce ? 1 : opacity, y: reduce ? 0 : lift }}
@@ -50,13 +63,7 @@ export default function HeroIntro() {
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t("kicker")}</p>
         </IntroItem>
 
-        <NameButton
-          ariaLabel={t("nameAria")}
-          portalMessage={t("portalMessage")}
-          ready={ready}
-          reduceMotion={reduce}
-          onPortalWin={() => setRound((r) => r + 1)}
-        />
+        <NameButton ariaLabel={t("nameAria")} ready={ready} reduceMotion={reduce} hidden={awake} onBreak={breakAt} />
 
         <IntroItem ready={ready} reduceMotion={reduce} delay={0.7} className="mt-8 max-w-xl">
           <p className="text-lg leading-relaxed text-muted sm:text-xl">{t("subline")}</p>
