@@ -26,8 +26,9 @@ export default function SkillsBand() {
   const t = useTranslations("hero.skills");
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  // Off screen the band stands still, so it costs nothing while the rest of the page scrolls.
-  const moving = useInView(ref) && !reduce;
+  // Off screen the band stands still, so it costs nothing while the rest of the page scrolls. The margin is there
+  // because it starts exactly where the first screen ends, and merely touching the edge would count as in view.
+  const moving = useInView(ref, { margin: "-1px" }) && !reduce;
 
   const offset = useMotionValue(0);
   const { scrollY } = useScroll();

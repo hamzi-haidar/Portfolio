@@ -9,15 +9,19 @@
     "message": "This page wandered off. Drag the numbers around while you decide where to go next.",
     "home": "Take me home"
   },
-  "secret": "Psst: click the big letters above. And try typing “hamzi” on your keyboard.",
+  "secret": "Psst: pick one of the big letters above. And try typing “hamzi” on your keyboard.",
   "game": {
-    "title": "Pixel Drop",
-    "score": "Score",
-    "best": "Best",
-    "how": "Hold to gather pixels, then drop or throw them in the moving ring. Dodge the bugs. Be quick for a combo.",
-    "over": "Time! {score} points",
+    "title": "Ship It",
+    "play": "HAMZI: play the hidden mini game",
+    "how": "Hold to rise, let go to fall. Dodge the errors, grab the pixels.",
+    "keys": "The space bar works too.",
+    "best": "Best {score}",
+    "crashed": "Crashed on the way to production, at {version}",
     "newBest": "New best!",
-    "cleared": "Cleared! {score} points (+{bonus} time bonus)",
-    "combo": "Combo"
+    "again": "Play again",
+    "close": "Close the game",
+    "near": "Close one!",
+    "caught": "Caught!",
+    "release": "{version} shipped"
   }
 }

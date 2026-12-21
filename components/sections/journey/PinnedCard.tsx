@@ -26,7 +26,7 @@ export default function PinnedCard({ item, index, travelled, viewportWidth, rtl 
   const y = useTransform(entered, [0, 1], [60, 0]);
   const opacity = useTransform(entered, [0, 1], [0.3, 1]);
   // The screenshot deck fans open as the card settles in.
-  const spread = useTransform(entered, [0.5, 1], [0, 0.35]);
+  const spread = useTransform(entered, [0.5, 1], [0, 1]);
 
   // The screenshot trails its card by a few px, mirrored in RTL.
   const parallaxX = useTransform(travelled, (d) => {

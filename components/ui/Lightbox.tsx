@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
+import CloseIcon from "@/components/ui/CloseIcon";
 import type { ProjectImage } from "@/lib/content";
 
 type Props = {
@@ -12,6 +13,16 @@ type Props = {
   image: ProjectImage;
   alt: string;
   closeLabel: string;
+};
+
+/** Until the big picture arrives, the smaller version of it that the page already shows stands in for it. */
+const showLoadedVersion = (picture: HTMLImageElement | null) => {
+  if (!picture) return;
+  const source = new URL(picture.src).searchParams.get("url") ?? picture.src;
+  const loaded = Array.from(document.images).find(
+    (img) => img !== picture && img.complete && img.currentSrc.includes(encodeURIComponent(source)),
+  );
+  if (loaded) picture.style.backgroundImage = `url("${loaded.currentSrc}")`;
 };
 
 /** A screenshot at full size in a native modal dialog: Esc, the button or a click outside closes it. */
@@ -40,13 +51,14 @@ export default function Lightbox({ open, onClose, image, alt, closeLabel }: Prop
       ref={ref}
       onClose={close}
       onClick={(e) => e.target === e.currentTarget && close()}
-      className="m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 backdrop:bg-black/85"
     >
       {open && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", visualDuration: 0.5, bounce: 0.15 }}
+          // One transform string, so the browser runs it by itself.
+          initial={{ opacity: 0, transform: "scale(0.94)" }}
+          animate={{ opacity: 1, transform: "scale(1)" }}
+          transition={{ type: "spring", visualDuration: 0.3, bounce: 0.15 }}
           className="relative"
         >
           {/*
@@ -67,8 +79,9 @@ export default function Lightbox({ open, onClose, image, alt, closeLabel }: Prop
               height={image.height}
               alt={alt}
               sizes="(max-width: 767px) and (orientation: portrait) 250vw, 96vw"
+              ref={showLoadedVersion}
               style={{ "--ratio": ratio } as CSSProperties}
-              className="h-auto w-[min(96vw,calc(92dvh*var(--ratio)))] max-w-none rounded-2xl border border-line max-md:portrait:w-[max(96vw,calc(66dvh*var(--ratio)))]"
+              className="h-auto bg-cover bg-top w-[min(96vw,calc(92dvh*var(--ratio)))] max-w-none rounded-2xl border border-line max-md:portrait:w-[max(96vw,calc(66dvh*var(--ratio)))]"
             />
           </div>
           {wide && (
@@ -78,7 +91,7 @@ export default function Lightbox({ open, onClose, image, alt, closeLabel }: Prop
               animate={{ opacity: panned ? 0 : 1 }}
               className="pointer-events-none absolute inset-x-0 bottom-4 hidden justify-center max-md:portrait:flex"
             >
-              <span className="flex items-center gap-2 rounded-full bg-black/65 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm">
+              <span className="flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-sm font-semibold text-white">
                 <motion.span
                   dir="ltr"
                   animate={{ x: [-4, 4, -4] }}
@@ -96,9 +109,7 @@ export default function Lightbox({ open, onClose, image, alt, closeLabel }: Prop
             aria-label={closeLabel}
             className="absolute end-3 top-3 grid size-10 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg shadow-lg"
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M3 3l10 10M13 3L3 13" />
-            </svg>
+            <CloseIcon />
           </button>
         </motion.div>
       )}
