@@ -1,20 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useSpring,
-  useTransform,
-  type MotionValue,
-  type PanInfo,
-} from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import Lightbox, { ExpandIcon } from "@/components/ui/Lightbox";
 import type { ProjectImage } from "@/lib/content";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useSwipe } from "./useSwipe";
 
 type Labels = {
   /** Short word shown in the custom cursor over the deck, e.g. "Drag". */
@@ -51,17 +43,11 @@ type Leave = {
   toward?: 1 | -1;
 };
 
-/** Soft spring shared by every move in the deck, so a shuffle reads as one smooth motion. */
-const SPRING = { type: "spring", visualDuration: 0.5, bounce: 0.18 } as const;
-/** Same pace without the bounce, for opacity (a bounce would overshoot past fully visible). */
-const FADE_SPRING = { type: "spring", visualDuration: 0.5, bounce: 0 } as const;
-/** How far (px) or how fast (px/s) a drag must go to change the screen. */
-const SWIPE_DISTANCE = 60;
-const SWIPE_VELOCITY = 450;
-/** A press that moves less than this (px) counts as a tap, not a drag. */
-const TAP_SLOP = 6;
-// A released screen glides back instead of snapping.
-const RELEASE = { bounceStiffness: 90, bounceDamping: 16 } as const;
+/**
+ * Every move in the deck is a CSS transition with this curve, which goes a touch too far and comes back. The browser
+ * then runs a shuffle by itself, off the main thread, which keeps it smooth on a phone.
+ */
+const MOVE = "transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.25,1.2,0.4,1)]";
 /**
  * The screen leaving the front drifts a little further the way it was thrown, with a slight turn, before it settles
  * into its place at the back. Small on purpose: it stays within its own frame and never reaches the next card.
@@ -71,9 +57,12 @@ const nudge = (toward: 1 | -1): Keyframe[] => [
   { transform: `translateX(${toward * 13}%) rotate(${toward * 6}deg)`, offset: 0.3, easing: "ease-in-out" },
   { transform: "translateX(0) rotate(0deg)" },
 ];
-const NUDGE_MS = 700;
+const NUDGE_MS = 440;
 /** How long the leaving screen takes to sink under the ones now in front of it. */
-const SINK: KeyframeAnimationOptions = { duration: 480, easing: "cubic-bezier(0.33, 0, 0.2, 1)" };
+const SINK: KeyframeAnimationOptions = { duration: 320, easing: "cubic-bezier(0.33, 0, 0.2, 1)" };
+
+/** Pressed, a screen lifts a little and gets its own GPU layer (data-swinging, see useSwipe.ts). */
+const LIFT = "absolute inset-0 transition-[scale] duration-200 data-swinging:scale-[1.03] data-swinging:will-change-transform";
 
 /** Where a screen sits (percent of the frame): behind the front one, alternating sides, stepping up. */
 function fanOffset(depth: number, open: number) {
@@ -83,11 +72,7 @@ function fanOffset(depth: number, open: number) {
   return { x: side * (5 + open * 7) * (1 + (step - 1) * 0.5), y: -step * (4 + open * 1.4) };
 }
 
-/**
- * How a screen looks at each depth: a step sideways and up, smaller, slightly turned and dimmed. One transform string
- * rather than separate values, because the browser can then run the whole move by itself, off the main thread. That
- * keeps a shuffle smooth on a phone, where moving every screen from JavaScript on every frame was not.
- */
+/** How a screen looks at each depth: a step sideways and up, smaller, slightly turned and dimmed. */
 function poseOf(depth: number) {
   const { x, y } = fanOffset(depth, 1);
   const side = depth % 2 === 0 ? 1 : -1;
@@ -163,13 +148,11 @@ export default function ScreenDeck({ images, alts, sizes, spread, aspect = "16 /
     py.set(0);
   };
 
-  const onDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
-    const swiped = Math.abs(offset.x) > SWIPE_DISTANCE || Math.abs(velocity.x) > SWIPE_VELOCITY;
-    if (!swiped) return;
-    // Pulling toward the reading start brings the next screen, the other way the previous one (LTR and RTL).
+  /** Pulling toward the reading start brings the next screen, the other way the previous one (LTR and RTL). */
+  const onSwipe = (toward: 1 | -1) => {
+    const towardStart = document.documentElement.dir === "rtl" ? toward > 0 : toward < 0;
     // Either way the thrown screen drifts the way the hand moved.
-    const towardStart = document.documentElement.dir === "rtl" ? offset.x > 0 : offset.x < 0;
-    go(towardStart ? next : previous, offset.x < 0 ? -1 : 1);
+    go(towardStart ? next : previous, toward);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -217,7 +200,7 @@ export default function ScreenDeck({ images, alts, sizes, spread, aspect = "16 /
               draggable={multiple && i === front && !reduce}
               cursorLabel={multiple ? labels.drag : undefined}
               leave={leaves.get(i) ?? null}
-              onDragEnd={onDragEnd}
+              onSwipe={onSwipe}
               onTap={() => (multiple ? go(next) : setZoomed(true))}
             />
           ))}
@@ -288,7 +271,7 @@ type LayerProps = {
   cursorLabel?: string;
   /** Set when this screen just left the front. */
   leave: Leave | null;
-  onDragEnd: (event: unknown, info: PanInfo) => void;
+  onSwipe: (toward: 1 | -1) => void;
   onTap: () => void;
 };
 
@@ -305,13 +288,17 @@ function Layer({
   draggable,
   cursorLabel,
   leave,
-  onDragEnd,
+  onSwipe,
   onTap,
 }: LayerProps) {
   // What still follows the visitor directly: the fan opening with the scroll, and the parallax with the mouse, where
   // deeper screens drift further. On a phone neither moves, so this stays still.
   const depthFactor = useSpring(depth, { stiffness: 120, damping: 20 });
-  useLayoutEffect(() => depthFactor.set(depth), [depth, depthFactor]);
+  useLayoutEffect(() => {
+    // Without a mouse over it there is nothing to ease.
+    if (pointerX.get() === 0 && pointerY.get() === 0) depthFactor.jump(depth);
+    else depthFactor.set(depth);
+  }, [depth, depthFactor, pointerX, pointerY]);
   const shift = useTransform(() => {
     const now = fanOffset(depth, open.get());
     const full = fanOffset(depth, 1);
@@ -321,18 +308,12 @@ function Layer({
     return `translate(calc(${now.x - full.x}% + ${x}px), calc(${now.y - full.y}% + ${y}px))`;
   });
 
-  // The drag position and the lift while dragging, shared with the sinking copy (below) so the two always match.
-  const dragX = useMotionValue(0);
-  const dragScale = useMotionValue(1);
   const root = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const rootFace = useRef<HTMLDivElement>(null);
   const copyFace = useRef<HTMLDivElement>(null);
-  // While pulled out, the screen gets its own GPU layer and lifts the journey card above its neighbour. Set on the
-  // elements: no re-render.
-  useMotionValueEvent(dragX, "change", (v) => {
-    for (const el of [root.current, copy.current]) el?.toggleAttribute("data-swinging", Math.abs(v) > 0.5);
-  });
+  // The sinking copy (below) is dragged along, so the two always match.
+  const swipe = useSwipe([root, copy], { draggable, onSwipe, onTap });
 
   /*
    * A screen leaving the front drops to the back of the stack at once, but a copy of it stays on top, in exactly the
@@ -349,18 +330,13 @@ function Layer({
     for (const el of [rootFace.current, copyFace.current]) el?.animate(nudge(leave.toward), NUDGE_MS);
   }, [leave]);
 
-  // The pointer stays over the screen while dragging it, so the release would also count as a tap. Only a
-  // press that barely moved is a tap: comparing positions is reliable, the order of drag and tap events isn't.
-  const pressX = useRef(0);
-
   const face = (ref: Ref<HTMLDivElement>, isCopy: boolean) => (
     <motion.div style={reduce ? undefined : { transform: shift }} className="absolute inset-0">
       <div ref={ref} className="absolute inset-0">
-        <motion.div
-          initial={false}
-          animate={reduce ? { transform: "none", opacity: depth === 0 ? 1 : 0 } : poseOf(depth)}
-          transition={reduce ? { duration: 0 } : { ...SPRING, opacity: FADE_SPRING }}
-          className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-2xl shadow-black/40"
+        <div
+          style={reduce ? { opacity: depth === 0 ? 1 : 0 } : poseOf(depth)}
+          // The copy only shows while it sinks: the rest of the time it takes its place without a move.
+          className={`absolute inset-0 overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-2xl shadow-black/40 ${isCopy && !leave ? "" : MOVE}`}
         >
           <Image
             src={image.src}
@@ -371,53 +347,32 @@ function Layer({
             className="pointer-events-none select-none object-cover object-top"
           />
           {/* Dims the screens behind. A fading black veil is far cheaper than a brightness filter on every screen. */}
-          <motion.div
+          <div
             aria-hidden="true"
-            initial={false}
-            animate={{ opacity: reduce ? 0 : depth * 0.15 }}
-            transition={FADE_SPRING}
-            className="pointer-events-none absolute inset-0 bg-black"
+            style={{ opacity: reduce ? 0 : depth * 0.15 }}
+            className={`pointer-events-none absolute inset-0 bg-black ${MOVE}`}
           />
-        </motion.div>
+        </div>
       </div>
     </motion.div>
   );
 
   return (
     <>
-      <motion.div
+      <div
         ref={root}
         aria-hidden={depth !== 0}
-        // Motion makes tap targets focusable; the deck itself already takes focus and the arrow keys.
-        tabIndex={-1}
-        drag={draggable ? "x" : false}
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.8}
-        dragSnapToOrigin
-        dragTransition={RELEASE}
-        onPointerDown={(e) => (pressX.current = e.pageX)}
-        onDragStart={() => animate(dragScale, 1.03, SPRING)}
-        onDragEnd={(event, info) => {
-          animate(dragScale, 1, SPRING);
-          onDragEnd(event, info);
-        }}
-        onTap={depth === 0 ? (_, { point }) => Math.abs(point.x - pressX.current) < TAP_SLOP && onTap() : undefined}
-        whileDrag={{ cursor: "grabbing" }}
+        {...swipe}
         data-cursor={depth === 0 ? cursorLabel : undefined}
-        style={{ x: dragX, scale: dragScale, zIndex: count - depth }}
-        className={`absolute inset-0 data-[swinging]:will-change-transform ${depth === 0 ? (draggable ? "cursor-grab" : "cursor-pointer") : "pointer-events-none"}`}
+        style={{ zIndex: count - depth }}
+        className={`${LIFT} select-none ${depth === 0 ? (draggable ? "cursor-grab touch-pan-y active:cursor-grabbing" : "cursor-pointer") : "pointer-events-none"}`}
       >
         {face(rootFace, false)}
-      </motion.div>
+      </div>
       {!reduce && count > 1 && (
-        <motion.div
-          ref={copy}
-          aria-hidden="true"
-          style={{ x: dragX, scale: dragScale }}
-          className="pointer-events-none absolute inset-0 opacity-0 data-[swinging]:will-change-transform"
-        >
+        <div ref={copy} aria-hidden="true" className={`pointer-events-none opacity-0 ${LIFT}`}>
           {face(copyFace, true)}
-        </motion.div>
+        </div>
       )}
     </>
   );
