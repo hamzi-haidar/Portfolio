@@ -9,7 +9,7 @@ type Props = {
   tilt: number;
   /** Horizontal shift of the screenshot frame, so it trails its card (pinned mode only). */
   parallaxX?: MotionValue<number>;
-  /** How far the screens fan out, 0 to 1 (pinned mode drives it from the card entrance). */
+  /** How far open the screens' fan is, 0 to 1 (pinned mode drives it from the card entrance). */
   spread?: MotionValue<number>;
 };
 

@@ -10,9 +10,8 @@ import {
   useTransform,
   type MotionValue,
   type PanInfo,
-  type ValueAnimationTransition,
 } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import Lightbox, { ExpandIcon } from "@/components/ui/Lightbox";
 import type { ProjectImage } from "@/lib/content";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -34,7 +33,7 @@ type Props = {
   /** Alt text per image, same order as `images`. */
   alts: string[];
   sizes: string;
-  /** How far the screens fan out, 0 (tight stack) to 1 (wide fan). Pass a scroll-linked value to animate it. */
+  /** How far open the fan is, from 0 (a tight stack) to 1. Pass a scroll-linked value to open it on scroll. */
   spread?: MotionValue<number>;
   /** Aspect ratio of every frame, so mixed screenshot sizes line up. */
   aspect?: string;
@@ -53,9 +52,9 @@ type Leave = {
 };
 
 /** Soft spring shared by every move in the deck, so a shuffle reads as one smooth motion. */
-const SPRING = { visualDuration: 0.6, bounce: 0.18 } as const;
+const SPRING = { type: "spring", visualDuration: 0.5, bounce: 0.18 } as const;
 /** Same pace without the bounce, for opacity (a bounce would overshoot past fully visible). */
-const FADE_SPRING = { visualDuration: 0.6, bounce: 0 } as const;
+const FADE_SPRING = { type: "spring", visualDuration: 0.5, bounce: 0 } as const;
 /** How far (px) or how fast (px/s) a drag must go to change the screen. */
 const SWIPE_DISTANCE = 60;
 const SWIPE_VELOCITY = 450;
@@ -67,29 +66,36 @@ const RELEASE = { bounceStiffness: 90, bounceDamping: 16 } as const;
  * The screen leaving the front drifts a little further the way it was thrown, with a slight turn, before it settles
  * into its place at the back. Small on purpose: it stays within its own frame and never reaches the next card.
  */
-const NUDGE = 13;
-const NUDGE_TILT = 6;
-const NUDGE_TIMING: ValueAnimationTransition<number> = {
-  duration: 0.8,
-  times: [0, 0.3, 1],
-  ease: ["easeOut", "easeInOut"],
-};
+const nudge = (toward: 1 | -1): Keyframe[] => [
+  { transform: "translateX(0) rotate(0deg)", easing: "ease-out" },
+  { transform: `translateX(${toward * 13}%) rotate(${toward * 6}deg)`, offset: 0.3, easing: "ease-in-out" },
+  { transform: "translateX(0) rotate(0deg)" },
+];
+const NUDGE_MS = 700;
 /** How long the leaving screen takes to sink under the ones now in front of it. */
-const SINK: ValueAnimationTransition<number> = { duration: 0.55, ease: [0.33, 0, 0.2, 1] };
+const SINK: KeyframeAnimationOptions = { duration: 480, easing: "cubic-bezier(0.33, 0, 0.2, 1)" };
 
-/** Where a screen sits in the fan (percent of the frame): behind the front one, alternating sides, stepping up. */
-function fanOffset(depth: number, fan: number) {
+/** Where a screen sits (percent of the frame): behind the front one, alternating sides, stepping up. */
+function fanOffset(depth: number, open: number) {
   if (depth === 0) return { x: 0, y: 0 };
   const side = depth % 2 === 0 ? 1 : -1;
   const step = Math.ceil(depth / 2);
-  return { x: side * (5 + fan * 20) * (1 + (step - 1) * 0.5), y: -step * (4 + fan * 4) };
+  return { x: side * (5 + open * 7) * (1 + (step - 1) * 0.5), y: -step * (4 + open * 1.4) };
 }
 
-/** A spring that follows a plain number, so a value can glide whenever a prop changes. */
-function useSpringTo(target: number, options: typeof SPRING | typeof FADE_SPRING) {
-  const source = useMotionValue(target);
-  useEffect(() => source.set(target), [source, target]);
-  return useSpring(source, options);
+/**
+ * How a screen looks at each depth: a step sideways and up, smaller, slightly turned and dimmed. One transform string
+ * rather than separate values, because the browser can then run the whole move by itself, off the main thread. That
+ * keeps a shuffle smooth on a phone, where moving every screen from JavaScript on every frame was not.
+ */
+function poseOf(depth: number) {
+  const { x, y } = fanOffset(depth, 1);
+  const side = depth % 2 === 0 ? 1 : -1;
+  const turn = depth === 0 ? 0 : side * (2 + Math.ceil(depth / 2) * 1.5);
+  return {
+    transform: `translate(${x}%, ${y}%) scale(${1 - depth * 0.07}) rotate(${turn}deg)`,
+    opacity: depth > 3 ? 0 : 1 - depth * 0.12,
+  };
 }
 
 /**
@@ -113,8 +119,8 @@ export default function ScreenDeck({ images, alts, sizes, spread, aspect = "16 /
   const rotateY = useTransform(sx, (v) => v * 8);
   const rotateX = useTransform(sy, (v) => v * -8);
 
-  const fallbackSpread = useMotionValue(0.4);
-  const fan = spread ?? fallbackSpread;
+  const alwaysOpen = useMotionValue(1);
+  const open = spread ?? alwaysOpen;
 
   /**
    * Brings `target` to the front. The stack only ever rotates forward: the screens in front of the target move to
@@ -204,7 +210,7 @@ export default function ScreenDeck({ images, alts, sizes, spread, aspect = "16 /
               sizes={sizes}
               depth={(i - front + count) % count}
               count={count}
-              fan={fan}
+              open={open}
               pointerX={sx}
               pointerY={sy}
               reduce={reduce}
@@ -239,9 +245,12 @@ export default function ScreenDeck({ images, alts, sizes, spread, aspect = "16 /
                   aria-pressed={front === i}
                   className="grid size-6 cursor-pointer place-items-center"
                 >
-                  <span
-                    className={`block h-1.5 rounded-full transition-all duration-500 ease-out-expo ${front === i ? "w-6 bg-accent" : "w-1.5 bg-line"}`}
-                  />
+                  {/* The pill grows out of its dot by scaling: a changing width would lay the page out on every frame. */}
+                  <span className="relative block size-1.5 rounded-full bg-line">
+                    <span
+                      className={`absolute -inset-x-[9px] inset-y-0 rounded-full bg-accent transition-[scale,opacity] duration-500 ease-out-expo ${front === i ? "" : "scale-x-25 opacity-0"}`}
+                    />
+                  </span>
                 </button>
               ))}
             </div>
@@ -270,8 +279,8 @@ type LayerProps = {
   /** 0 is the front screen, 1 the one behind it, and so on. */
   depth: number;
   count: number;
-  /** How far the deck fans out, 0 to 1. */
-  fan: MotionValue<number>;
+  /** How far open the fan is, 0 to 1. */
+  open: MotionValue<number>;
   pointerX: MotionValue<number>;
   pointerY: MotionValue<number>;
   reduce: boolean;
@@ -289,7 +298,7 @@ function Layer({
   sizes,
   depth,
   count,
-  fan,
+  open,
   pointerX,
   pointerY,
   reduce,
@@ -299,39 +308,31 @@ function Layer({
   onDragEnd,
   onTap,
 }: LayerProps) {
-  // Screens behind the front one step sideways (alternating sides), up, smaller, slightly turned and dimmed.
-  const side = depth % 2 === 0 ? 1 : -1;
-  const step = Math.ceil(depth / 2);
+  // What still follows the visitor directly: the fan opening with the scroll, and the parallax with the mouse, where
+  // deeper screens drift further. On a phone neither moves, so this stays still.
+  const depthFactor = useSpring(depth, { stiffness: 120, damping: 20 });
+  useLayoutEffect(() => depthFactor.set(depth), [depth, depthFactor]);
+  const shift = useTransform(() => {
+    const now = fanOffset(depth, open.get());
+    const full = fanOffset(depth, 1);
+    const d = depthFactor.get();
+    const x = pointerX.get() * (14 + d * 10);
+    const y = pointerY.get() * (10 + d * 8);
+    return `translate(calc(${now.x - full.x}% + ${x}px), calc(${now.y - full.y}% + ${y}px))`;
+  });
 
-  // Every visual value is a motion value, so the screen and its sinking copy (below) always match exactly, and
-  // scrolling (which drives the fan) never re-renders the deck.
-  const depthValue = useMotionValue(depth);
-  useEffect(() => depthValue.set(depth), [depth, depthValue]);
-  const fanX = useSpring(useTransform([fan, depthValue] as const, ([f, d]: number[]) => fanOffset(d, f).x), SPRING);
-  const fanY = useSpring(useTransform([fan, depthValue] as const, ([f, d]: number[]) => fanOffset(d, f).y), SPRING);
-  const scale = useSpringTo(1 - depth * 0.07, SPRING);
-  const turn = useSpringTo(depth === 0 ? 0 : side * (2 + step * 1.5), SPRING);
-  const opacity = useSpringTo(depth > 3 ? 0 : 1 - depth * 0.12, FADE_SPRING);
-  // Dims the screens behind. A fading black veil is far cheaper than animating a brightness filter on every screen.
-  const veil = useSpringTo(depth * 0.15, FADE_SPRING);
-
-  const nudgeX = useMotionValue(0);
-  const nudgeTilt = useMotionValue(0);
-  const x = useTransform([fanX, nudgeX] as const, ([f, n]: number[]) => `${f + n}%`);
-  const y = useTransform(fanY, (v) => `${v}%`);
-  const rotate = useTransform([turn, nudgeTilt] as const, ([t, n]: number[]) => t + n);
-
-  // Deeper screens drift further with the pointer, which gives the stack its parallax.
-  const depthFactor = useSpring(depthValue, { stiffness: 120, damping: 20 });
-  const parallaxX = useTransform([pointerX, depthFactor] as const, ([p, d]: number[]) => p * (14 + d * 10));
-  const parallaxY = useTransform([pointerY, depthFactor] as const, ([p, d]: number[]) => p * (10 + d * 8));
-
-  // The drag position and the lift while dragging, shared with the sinking copy for the same reason.
+  // The drag position and the lift while dragging, shared with the sinking copy (below) so the two always match.
   const dragX = useMotionValue(0);
   const dragScale = useMotionValue(1);
-  // Lifts the journey card above its neighbour while the screen is pulled out. Set on the element: no re-render.
   const root = useRef<HTMLDivElement>(null);
-  useMotionValueEvent(dragX, "change", (v) => root.current?.toggleAttribute("data-swinging", Math.abs(v) > 0.5));
+  const copy = useRef<HTMLDivElement>(null);
+  const rootFace = useRef<HTMLDivElement>(null);
+  const copyFace = useRef<HTMLDivElement>(null);
+  // While pulled out, the screen gets its own GPU layer and lifts the journey card above its neighbour. Set on the
+  // elements: no re-render.
+  useMotionValueEvent(dragX, "change", (v) => {
+    for (const el of [root.current, copy.current]) el?.toggleAttribute("data-swinging", Math.abs(v) > 0.5);
+  });
 
   /*
    * A screen leaving the front drops to the back of the stack at once, but a copy of it stays on top, in exactly the
@@ -340,43 +341,45 @@ function Layer({
    * it fully clear first takes it far outside its frame. The copy is always mounted (invisible), so its image is
    * ready the moment it is needed; it is set before the browser paints so the swap never shows.
    */
-  const sinkOpacity = useMotionValue(0);
-  const sinkZ = useMotionValue(0);
   useLayoutEffect(() => {
-    if (!leave) return;
-    sinkZ.set(leave.z);
-    sinkOpacity.set(1);
-    animate(sinkOpacity, 0, SINK);
-    if (leave.toward) {
-      animate(nudgeX, [0, leave.toward * NUDGE, 0], NUDGE_TIMING);
-      animate(nudgeTilt, [0, leave.toward * NUDGE_TILT, 0], NUDGE_TIMING);
-    }
-  }, [leave, sinkZ, sinkOpacity, nudgeX, nudgeTilt]);
+    if (!leave || !copy.current) return;
+    copy.current.style.zIndex = String(leave.z);
+    copy.current.animate([{ opacity: 1 }, { opacity: 0 }], SINK);
+    if (!leave.toward) return;
+    for (const el of [rootFace.current, copyFace.current]) el?.animate(nudge(leave.toward), NUDGE_MS);
+  }, [leave]);
 
   // The pointer stays over the screen while dragging it, so the release would also count as a tap. Only a
   // press that barely moved is a tap: comparing positions is reliable, the order of drag and tap events isn't.
   const pressX = useRef(0);
 
-  const face = (copy: boolean) => (
-    <motion.div style={{ x: reduce ? 0 : parallaxX, y: reduce ? 0 : parallaxY }} className="absolute inset-0">
-      <motion.div
-        style={reduce ? { opacity: depth === 0 ? 1 : 0 } : { x, y, scale, rotate, opacity }}
-        className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-2xl shadow-black/40"
-      >
-        <Image
-          src={image.src}
-          fill
-          draggable={false}
-          alt={depth === 0 && !copy ? alt : ""}
-          sizes={sizes}
-          className="pointer-events-none select-none object-cover object-top"
-        />
+  const face = (ref: Ref<HTMLDivElement>, isCopy: boolean) => (
+    <motion.div style={reduce ? undefined : { transform: shift }} className="absolute inset-0">
+      <div ref={ref} className="absolute inset-0">
         <motion.div
-          aria-hidden="true"
-          style={{ opacity: reduce ? 0 : veil }}
-          className="pointer-events-none absolute inset-0 bg-black"
-        />
-      </motion.div>
+          initial={false}
+          animate={reduce ? { transform: "none", opacity: depth === 0 ? 1 : 0 } : poseOf(depth)}
+          transition={reduce ? { duration: 0 } : { ...SPRING, opacity: FADE_SPRING }}
+          className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-2xl shadow-black/40"
+        >
+          <Image
+            src={image.src}
+            fill
+            draggable={false}
+            alt={depth === 0 && !isCopy ? alt : ""}
+            sizes={sizes}
+            className="pointer-events-none select-none object-cover object-top"
+          />
+          {/* Dims the screens behind. A fading black veil is far cheaper than a brightness filter on every screen. */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: reduce ? 0 : depth * 0.15 }}
+            transition={FADE_SPRING}
+            className="pointer-events-none absolute inset-0 bg-black"
+          />
+        </motion.div>
+      </div>
     </motion.div>
   );
 
@@ -402,17 +405,18 @@ function Layer({
         whileDrag={{ cursor: "grabbing" }}
         data-cursor={depth === 0 ? cursorLabel : undefined}
         style={{ x: dragX, scale: dragScale, zIndex: count - depth }}
-        className={`absolute inset-0 ${depth === 0 ? (draggable ? "cursor-grab" : "cursor-pointer") : "pointer-events-none"}`}
+        className={`absolute inset-0 data-[swinging]:will-change-transform ${depth === 0 ? (draggable ? "cursor-grab" : "cursor-pointer") : "pointer-events-none"}`}
       >
-        {face(false)}
+        {face(rootFace, false)}
       </motion.div>
       {!reduce && count > 1 && (
         <motion.div
+          ref={copy}
           aria-hidden="true"
-          style={{ x: dragX, scale: dragScale, zIndex: sinkZ, opacity: sinkOpacity }}
-          className="pointer-events-none absolute inset-0"
+          style={{ x: dragX, scale: dragScale }}
+          className="pointer-events-none absolute inset-0 opacity-0 data-[swinging]:will-change-transform"
         >
-          {face(true)}
+          {face(copyFace, true)}
         </motion.div>
       )}
     </>
