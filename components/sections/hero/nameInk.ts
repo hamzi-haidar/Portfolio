@@ -19,7 +19,7 @@ export type Ink = {
 type Points = { x: number; y: number }[];
 
 /** More particles than this add cost, not beauty; on a big screen they are spaced further apart instead. */
-const MAX_POINTS = 6000;
+export const MAX_POINTS = 6000;
 /** Never closer together than this (px): the letters should still read as pixels. */
 const MIN_GAP = 2;
 /** Room (px) around the letters, for strokes that stick out of their box. */

@@ -12,7 +12,7 @@
  * Kept cheap: plain number arrays, one draw call per frame (particleRenderer.ts), and the page layout is read once per
  * frame. All that is slow to prepare is done in createNameParticles, before the first click needs it.
  */
-import { inkKey, readInk } from "./nameInk";
+import { inkKey, MAX_POINTS, readInk } from "./nameInk";
 import { createParticleRenderer } from "./particleRenderer";
 
 export type Point = { x: number; y: number };
@@ -103,6 +103,8 @@ const RING_MS = 1400;
 /** A shockwave is drawn as this many short streaks. */
 const RING_PARTS = 96;
 const MAX_RINGS = 6;
+/** Room for a few more streaks than there can be particles: the glints in the message. */
+const SPARE = 1.2;
 /** A moving particle leaves a streak as long as its way over this many frames, up to a limit (px). */
 const STREAK_FRAMES = 2.6;
 const STREAK_MAX = 38;
@@ -116,7 +118,7 @@ const AWAY_MS = 250;
 export function createNameParticles(options: Options): NameParticles | null {
   const { stage, name, letters, portal, message, topCover, magnet, onWake, onWin, onSettled, onLost } = options;
   const firstInk = readInk(name, letters, message);
-  const renderer = firstInk && createParticleRenderer(firstInk.count * 2 + RING_PARTS * MAX_RINGS);
+  const renderer = firstInk && createParticleRenderer(MAX_POINTS * SPARE + RING_PARTS * MAX_RINGS);
   if (!firstInk || !renderer) return null;
   let ink = firstInk;
   const { canvas } = renderer;
