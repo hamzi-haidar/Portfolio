@@ -13,11 +13,11 @@ import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "
 import { coveredTop } from "./coveredTop";
 import type { Point } from "./nameParticles";
 
-/** The magnet's size, and how far below it (px) it pulls: the pixels hang there, in view. */
-const SIZE = 72;
-const BELOW = 8;
-/** On a touch screen it rides this far above the finger, which would otherwise cover it. */
-const LIFT = 30;
+/** The magnet's size (px), and how much further around it a finger still finds it. */
+const SIZE = 52;
+const REACH = 12;
+/** On a touch screen it rides this far above the finger, which would otherwise cover it and what circles it. */
+const LIFT = 56;
 const FLY = { type: "spring", visualDuration: 0.55, bounce: 0.18 } as const;
 const POP = { type: "spring", visualDuration: 0.45, bounce: 0.45 } as const;
 
@@ -25,7 +25,7 @@ type Props = {
   /** Where the two pieces met, in px from the hero's top-left corner. */
   start: Point;
   area: RefObject<HTMLDivElement | null>;
-  /** Kept up to date with where it pulls, for the particles to read every frame. */
+  /** Kept up to date with where it is, for the particles to read every frame. */
   magnetRef: RefObject<Point | null>;
   /** The reader picked it up or sent it somewhere. */
   onMove: () => void;
@@ -37,11 +37,11 @@ type Props = {
  */
 export default function Magnet({ start, area, magnetRef, onMove }: Props) {
   const [held, setHeld] = useState(false);
-  // Its position is the point where it pulls; the drawing hangs above it.
+  // Where its centre is.
   const x = useMotionValue(start.x);
-  const y = useMotionValue(start.y + SIZE / 2 + BELOW);
+  const y = useMotionValue(start.y);
   const lean = useSpring(useTransform(useVelocity(x), [-1600, 1600], [18, -18]), { stiffness: 200, damping: 16 });
-  // From the pointer to the point where it pulls. On touch it eases to just above the finger.
+  // From the pointer to its centre. On touch it eases to just above the finger.
   const gripX = useMotionValue(0);
   const gripY = useMotionValue(0);
   const drag = useRef<{ x: number; y: number; bounds: { left: number; right: number; top: number; bottom: number } } | null>(null);
@@ -52,7 +52,7 @@ export default function Magnet({ start, area, magnetRef, onMove }: Props) {
     const covered = Math.max(0, coveredTop() - box.top);
     return {
       box,
-      bounds: { left: SIZE / 2, right: box.width - SIZE / 2, top: covered + SIZE + BELOW, bottom: box.height - BELOW },
+      bounds: { left: SIZE / 2, right: box.width - SIZE / 2, top: covered + SIZE / 2, bottom: box.height - SIZE / 2 },
     };
   };
   const keepIn = (point: Point, bounds: ReturnType<typeof measure>["bounds"]) => ({
@@ -141,7 +141,7 @@ export default function Magnet({ start, area, magnetRef, onMove }: Props) {
       onPointerUp={letGo}
       onPointerCancel={letGo}
       onLostPointerCapture={letGo}
-      style={{ x, y, width: SIZE, height: SIZE, marginLeft: -SIZE / 2, marginTop: -SIZE - BELOW }}
+      style={{ x, y, width: SIZE + REACH * 2, height: SIZE + REACH * 2, margin: -SIZE / 2 - REACH, padding: REACH }}
       // Physical left/top: it is placed in px from the hero's left edge, in both reading directions.
       className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-none select-none will-change-transform active:cursor-grabbing"
     >

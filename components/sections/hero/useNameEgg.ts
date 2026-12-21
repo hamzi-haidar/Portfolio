@@ -1,56 +1,79 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { coveredTop } from "./coveredTop";
-import { startNameParticles, type NameParticles, type Point } from "./nameParticles";
+import type { NameParticles, Point } from "./nameParticles";
+
+/** The letters fly in first (ms): getting ready in the middle of that would make them stutter. */
+const LANDED_MS = 1800;
+
+type Options = {
+  heroRef: RefObject<HTMLElement | null>;
+  /** The magnet's centre, in pixels from the hero's top-left corner, or null while there is none. */
+  magnetRef: RefObject<Point | null>;
+  message: string;
+  /** The name is on its way in: the Easter egg gets ready once it has landed. */
+  ready: boolean;
+};
 
 /**
  * The hero's Easter egg. Clicking the name breaks pieces off it. Two small squares nearby join into a magnet
- * (MagnetPieces.tsx) that peels the pixels off the letters, and the circle swallows the ones brought to it. Once it has
+ * (MagnetPieces.tsx) that lifts the pixels off the letters, and the circle swallows the ones brought to it. Once it has
  * enough it takes the rest by itself, and they come back out as a message. Nothing to lose and nothing to count: left
  * alone, the name puts itself back together.
  *
- * `magnetRef` is where the magnet pulls, in pixels from the hero's top-left corner, or null while there is none.
+ * While the particles are out the hero has a data-awake attribute, for its own classes to react to. Not a state: that
+ * would render the whole hero again, right in the click that should feel instant.
  */
-export function useNameEgg(heroRef: RefObject<HTMLElement | null>, magnetRef: RefObject<Point | null>, message: string) {
-  // While the particles are out, the real letters are hidden (they keep their space, so nothing below moves).
-  const [awake, setAwake] = useState(false);
+export function useNameEgg({ heroRef, magnetRef, message, ready }: Options) {
   // Times the message came out: each one puts the magnet's pieces back.
   const [wins, setWins] = useState(0);
-  const particles = useRef<NameParticles | null>(null);
-  useEffect(() => () => particles.current?.stop(), []);
+  const particles = useRef<Promise<NameParticles | null> | null>(null);
 
-  /** Turns the letters into particles, still in place, if they aren't yet. */
-  const wake = useCallback(() => {
-    const stage = heroRef.current;
-    const portal = stage?.querySelector<HTMLElement>("[data-portal]");
-    if (particles.current || !stage || !portal) return;
-    particles.current = startNameParticles({
-      stage,
-      portal,
-      letters: [...stage.querySelectorAll<HTMLElement>("[data-glyph]")],
-      message,
-      topCover: coveredTop(),
-      magnet: () => magnetRef.current,
-      onWin: () => {
-        setWins((n) => n + 1);
-        // The impact shakes the hero a little.
-        stage.animate(
-          [{ translate: "0 0" }, { translate: "-10px 6px" }, { translate: "8px -6px" }, { translate: "-5px 3px" }, { translate: "0 0" }],
-          { duration: 480, easing: "ease-out" },
-        );
-      },
-      onSettled: () => {
-        particles.current = null;
-        setAwake(false);
-      },
+  const load = useCallback(() => {
+    particles.current ??= import("./nameParticles").then(({ createNameParticles }) => {
+      const stage = heroRef.current;
+      const name = stage?.querySelector<HTMLElement>("h1");
+      const portal = stage?.querySelector<HTMLElement>("[data-portal]");
+      if (!stage || !name || !portal) return null;
+      return createNameParticles({
+        stage,
+        name,
+        portal,
+        letters: [...name.querySelectorAll<HTMLElement>("[data-glyph]")],
+        message,
+        topCover: coveredTop,
+        magnet: () => magnetRef.current,
+        onWake: () => stage.toggleAttribute("data-awake", true),
+        onWin: () => {
+          startTransition(() => setWins((n) => n + 1));
+          // The impact shakes the hero a little.
+          stage.animate(
+            [{ translate: "0 0" }, { translate: "-10px 6px" }, { translate: "8px -6px" }, { translate: "-5px 3px" }, { translate: "0 0" }],
+            { duration: 480, easing: "ease-out" },
+          );
+        },
+        onSettled: () => stage.removeAttribute("data-awake"),
+        onLost: () => {
+          particles.current = null;
+        },
+      });
     });
-    setAwake(particles.current !== null);
+    return particles.current;
   }, [heroRef, magnetRef, message]);
 
-  /** Breaks a piece off the name at a point on the screen, or anywhere on it for a key press. */
-  const breakAt = (point: Point | null) => {
-    wake();
-    particles.current?.breakAt(point);
-  };
+  // Made ready ahead of time: doing it on the first click made that click stutter on a phone.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => void load(), LANDED_MS);
+    return () => {
+      clearTimeout(timer);
+      void particles.current?.then((made) => made?.dispose());
+      particles.current = null;
+    };
+  }, [ready, load]);
 
-  return { awake, wins, wake, breakAt };
+  const wake = useCallback(async () => (await load())?.wake(), [load]);
+  /** Breaks a piece off the name at a point on the screen, or anywhere on it for a key press. */
+  const breakAt = useCallback(async (point: Point | null) => (await load())?.breakAt(point), [load]);
+
+  return { wins, wake, breakAt };
 }

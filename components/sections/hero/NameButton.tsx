@@ -28,14 +28,12 @@ type Props = {
   /** Starts the letters flying in. */
   ready: boolean;
   reduceMotion: boolean | null;
-  /** Hidden while the particles stand in for the letters (they keep their space, so nothing below moves). */
-  hidden: boolean;
   /** A click on the name, with its place on the screen, or null for a key press. */
   onBreak: (point: Point | null) => void;
 };
 
 /** The giant name. Letters fly in and jump on hover, and a click breaks a piece off them (see useNameEgg.ts). */
-export default function NameButton({ ariaLabel, ready, reduceMotion, hidden, onBreak }: Props) {
+export default function NameButton({ ariaLabel, ready, reduceMotion, onBreak }: Props) {
   // With reduced motion a click only lights the name up.
   const [glow, setGlow] = useState(false);
   // The staggered delay is only for the fly-in; after it, every letter reacts instantly to hover.
@@ -61,7 +59,8 @@ export default function NameButton({ ariaLabel, ready, reduceMotion, hidden, onB
         aria-label={ariaLabel}
         onClick={onClick}
         // The h1 is dir="ltr" so the Latin letters keep their order; in Arabic the name still sits on the right.
-        className={`inline-block cursor-pointer text-left rtl:text-right ${hidden ? "opacity-0" : "opacity-100 transition-opacity duration-300"} ${glow ? "text-accent" : ""}`}
+        // Hidden while the particles stand in for the letters: they keep their space, so nothing below moves.
+        className={`inline-block cursor-pointer text-left group-data-awake/hero:opacity-0 rtl:text-right ${glow ? "text-accent" : ""}`}
       >
         {NAME.map((word) => (
           <span key={word} aria-hidden="true" className="block whitespace-nowrap">

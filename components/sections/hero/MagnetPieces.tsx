@@ -12,7 +12,7 @@ const SNAP = 90;
 const ATTRACT = 260;
 /** How far (px) a piece leans at most. */
 const LEAN = 16;
-/** While the name is in pieces they tug at each other every so often (ms), wherever they are. */
+/** While the name is in pieces (data-awake, see useNameEgg.ts) they tug at each other every so often (ms). */
 const TUG_EVERY = 2600;
 const LEAN_SPRING = { type: "spring", stiffness: 260, damping: 18 } as const;
 /** Sent to the other one, a piece speeds up all the way there, as magnets do. */
@@ -89,8 +89,6 @@ function Piece({ pieceRef, lean, parallax, depth, lift, tilt, colour, className,
 }
 
 type Props = ParallaxSource & {
-  /** The name is in pieces, so the magnet has something to pick up. */
-  awake: boolean;
   /** Goes up by one at every win: the magnet then breaks back into its two pieces, back in their places. */
   wins: number;
   magnetRef: RefObject<Point | null>;
@@ -101,7 +99,7 @@ type Props = ParallaxSource & {
  * The hero's hidden tool. Two small squares, coral and blue, drift with the parallax. Dragged together, or with a
  * click on either one, they snap into a magnet.
  */
-export default function MagnetPieces({ awake, wins, magnetRef, onMagnetMove, ...parallax }: Props) {
+export default function MagnetPieces({ wins, magnetRef, onMagnetMove, ...parallax }: Props) {
   const area = useRef<HTMLDivElement>(null);
   const coral = useRef<HTMLDivElement>(null);
   const blue = useRef<HTMLDivElement>(null);
@@ -110,6 +108,8 @@ export default function MagnetPieces({ awake, wins, magnetRef, onMagnetMove, ...
   // Where the magnet formed (px from the area's top-left), and after how many wins: the next win takes it apart.
   const [magnet, setMagnet] = useState<(Point & { wins: number }) | null>(null);
   const formed = magnet?.wins === wins ? magnet : null;
+  // One piece is on its way to the other: a tug now would stop it halfway, and the magnet would never form.
+  const flying = useRef(false);
 
   /** From the coral piece to the blue one, or null while they aren't there. */
   const between = useCallback(() => {
@@ -144,18 +144,21 @@ export default function MagnetPieces({ awake, wins, magnetRef, onMagnetMove, ...
   /** A click sends a piece flying to the other one. */
   const send = async (piece: "coral" | "blue") => {
     const gap = between();
-    if (!gap) return;
+    if (!gap || flying.current) return;
+    flying.current = true;
     const [lean, way, target] = piece === "coral" ? [coralLean, 1, gap.to] : ([blueLean, -1, gap.from] as const);
     await Promise.all([animate(lean.x, gap.dx * gap.d * way, SNAP_TO), animate(lean.y, gap.dy * gap.d * way, SNAP_TO)]);
+    flying.current = false;
     join(target);
   };
 
   // The hint, without a word: while there are pixels to pick up, the two pieces tug at each other.
   useEffect(() => {
-    if (!awake || formed) return;
+    if (formed) return;
     const tug = () => {
+      if (!area.current?.closest("[data-awake]")) return;
       const gap = between();
-      if (!gap || gap.d < ATTRACT) return;
+      if (!gap || gap.d < ATTRACT || flying.current) return;
       const keyframes = (to: number) => [0, to * LEAN, 0];
       const options = { duration: 0.7, ease: "easeInOut" } as const;
       animate(coralLean.x, keyframes(gap.dx), options);
@@ -165,11 +168,11 @@ export default function MagnetPieces({ awake, wins, magnetRef, onMagnetMove, ...
     };
     const timer = setInterval(tug, TUG_EVERY);
     return () => clearInterval(timer);
-  }, [awake, formed, between, coralLean.x, coralLean.y, blueLean.x, blueLean.y]);
+  }, [formed, between, coralLean.x, coralLean.y, blueLean.x, blueLean.y]);
 
   return (
-    // Stacked over the hero's text column, which would otherwise take the presses, and over the particle canvas
-    // (z-45) so the pixels never cover the pieces; still under the navbar (z-50).
+    // Stacked over the hero's text column, which would otherwise take the presses, and over the particle canvas so the
+    // pixels never cover the pieces (that one rises above the magnet, see nameParticles.ts); still under the navbar.
     <div ref={area} className="pointer-events-none absolute inset-0 z-[46]">
       {/* On first load the pieces are simply there; after a win they pop back in. */}
       <AnimatePresence initial={false}>
@@ -185,7 +188,8 @@ export default function MagnetPieces({ awake, wins, magnetRef, onMagnetMove, ...
                 lift={160}
                 tilt={12}
                 colour="bg-coral"
-                className="bottom-[16%] end-[10%]"
+                // On a phone placed by the screen's height: the hero is taller than what shows of it.
+                className="end-[10%] max-md:top-[80svh] md:bottom-[16%]"
                 onDrag={attract}
                 onDrop={drop}
                 onTap={() => void send("coral")}
