@@ -4,6 +4,7 @@ import { motion, type MotionValue } from "motion/react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import FooterLetter from "./FooterLetter";
 import type { Pick } from "./ship-it/ShipIt";
@@ -39,8 +40,10 @@ export default function Wordmark({ progress }: { progress: MotionValue<number> }
     });
   };
   const close = useCallback(() => {
-    setGame(null);
-    word.current?.focus({ preventScroll: true });
+    const focused = area.current?.contains(document.activeElement);
+    // Flushed at once, because the word can't take the focus back while it is still disabled.
+    flushSync(() => setGame(null));
+    if (focused) word.current?.focus({ preventScroll: true });
   }, []);
 
   return (

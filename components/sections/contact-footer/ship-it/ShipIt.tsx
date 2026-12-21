@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import CloseIcon from "@/components/ui/CloseIcon";
 import { prefersReducedMotion } from "@/lib/useReducedMotion";
 import { createEffects, createSkin, draw, react, stepEffects, versionOf, type Labels } from "./draw";
 import { createWorld, step } from "./world";
@@ -222,9 +223,7 @@ export default function ShipIt({ pick, height, onClose }: Props) {
           aria-label={t("close")}
           className="pointer-events-auto -mt-1 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-bg transition-colors hover:border-accent hover:text-accent"
         >
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M3 3l10 10M13 3L3 13" />
-          </svg>
+          <CloseIcon />
         </button>
       </div>
 

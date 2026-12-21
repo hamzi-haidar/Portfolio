@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
+import CloseIcon from "@/components/ui/CloseIcon";
 import type { ProjectImage } from "@/lib/content";
 
 type Props = {
@@ -96,9 +97,7 @@ export default function Lightbox({ open, onClose, image, alt, closeLabel }: Prop
             aria-label={closeLabel}
             className="absolute end-3 top-3 grid size-10 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg shadow-lg"
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M3 3l10 10M13 3L3 13" />
-            </svg>
+            <CloseIcon />
           </button>
         </motion.div>
       )}
