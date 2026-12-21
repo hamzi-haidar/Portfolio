@@ -1,48 +1,49 @@
 "use client";
 
-import { motion, useTransform, type MotionValue, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Props = {
   letter: string;
   index: number;
-  total: number;
-  progress: MotionValue<number>;
-  /** In the word, dropped out of the way of the game, or flying in it (see Wordmark.tsx). */
-  state: "home" | "away" | "flying";
+  /** Under its line until the word is on screen, in the word, out of the way of the game, or flying in it (Wordmark.tsx). */
+  state: "below" | "home" | "away" | "flying";
 };
 
-const SPAN = 0.45; // share of the scroll range each letter takes to rise
-
+// One transform string each: the browser then runs the move by itself, which stays smooth on a phone.
 const states: Variants = {
-  home: (i: number) => ({ y: "0%", opacity: 1, transition: { type: "spring", stiffness: 220, damping: 20, delay: i * 0.05 } }),
-  away: (i: number) => ({ y: "110%", transition: { duration: 0.4, ease: [0.7, 0, 0.84, 0], delay: i * 0.04 } }),
+  below: (i: number) => ({ transform: `translateY(110%) rotate(${i % 2 === 0 ? 14 : -14}deg)`, opacity: 1, transition: { duration: 0.3 } }),
+  home: (i: number) => ({
+    transform: "translateY(0%) rotate(0deg)",
+    opacity: 1,
+    transition: { type: "spring", stiffness: 220, damping: 20, delay: i * 0.06 },
+  }),
+  away: (i: number) => ({
+    transform: "translateY(110%) rotate(0deg)",
+    opacity: 1,
+    transition: { duration: 0.4, ease: [0.7, 0, 0.84, 0], delay: i * 0.04 },
+  }),
   // The game draws it from here on.
-  flying: { y: "110%", opacity: 0, transition: { duration: 0 } },
+  flying: { transform: "translateY(110%) rotate(0deg)", opacity: 0, transition: { duration: 0 } },
 };
 
-/** One giant letter that rises into place, staggered by its position in the word. */
-export default function FooterLetter({ letter, index, total, progress, state }: Props) {
+/** One giant letter that rises into place, one after the other. */
+export default function FooterLetter({ letter, index, state }: Props) {
   const reduce = useReducedMotion();
-  const start = (index / total) * (1 - SPAN);
-  const range = [start, start + SPAN];
-  const y = useTransform(progress, range, ["105%", "0%"]);
-  const rotate = useTransform(progress, range, [index % 2 === 0 ? 14 : -14, 0]);
-
   return (
     <span className="inline-block overflow-hidden">
-      <motion.span style={{ y: reduce ? 0 : y, rotate: reduce ? 0 : rotate }} className="inline-block">
-        <motion.span
-          data-glyph
-          custom={index}
-          variants={states}
-          initial={false}
-          animate={state}
-          whileHover={reduce ? undefined : { y: "-6%", transition: { type: "spring", stiffness: 300, damping: 14 } }}
-          className="inline-block text-accent transition-colors hover:text-coral"
-        >
-          {letter}
-        </motion.span>
+      <motion.span
+        data-glyph
+        custom={index}
+        variants={states}
+        initial={false}
+        animate={state}
+        whileHover={
+          reduce ? undefined : { transform: "translateY(-6%) rotate(0deg)", transition: { type: "spring", stiffness: 300, damping: 14 } }
+        }
+        className="inline-block text-accent transition-colors hover:text-coral"
+      >
+        {letter}
       </motion.span>
     </span>
   );

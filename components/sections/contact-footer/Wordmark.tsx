@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type MotionValue } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState, type MouseEvent } from "react";
@@ -21,11 +21,14 @@ const stageHeight = () => Math.min(540, Math.max(320, Math.round(window.innerHei
  * The giant HAMZI at the bottom of the page, and the way into "Ship It", the mini game hidden in it. Picking a letter
  * makes room for the stage: that letter takes off as the ship, and the others drop out of the way until it closes.
  */
-export default function Wordmark({ progress }: { progress: MotionValue<number> }) {
+export default function Wordmark() {
   const t = useTranslations("footer.game");
   const reduce = useReducedMotion();
   const area = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLButtonElement>(null);
+  // The letters come up by themselves once half the word shows. Tied to the scroll, the last ones stayed down until the
+  // very end of the page, which on a phone took a few more swipes.
+  const seen = useInView(area, { amount: 0.5 });
   const [game, setGame] = useState<{ pick: Pick; index: number; height: number } | null>(null);
 
   const start = (e: MouseEvent<HTMLButtonElement>) => {
@@ -73,9 +76,7 @@ export default function Wordmark({ progress }: { progress: MotionValue<number> }
             key={i}
             letter={letter}
             index={i}
-            total={WORDMARK.length}
-            progress={progress}
-            state={game === null ? "home" : i === game.index ? "flying" : "away"}
+            state={game ? (i === game.index ? "flying" : "away") : seen || reduce ? "home" : "below"}
           />
         ))}
       </button>
